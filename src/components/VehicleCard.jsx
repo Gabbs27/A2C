@@ -1,126 +1,92 @@
 import { Link } from 'react-router-dom'
-import { BiGitCompare } from 'react-icons/bi'
+import { estimateMonthly } from '../lib/finance'
+import {
+  formatDOP, formatKm, formatUSD, imageSources, labelFor, normalizeKey,
+  primaryImage, vehicleName,
+} from '../lib/vehicles'
 import './VehicleCard.css'
-
-const STATUS_LABELS = {
-  disponible: 'Disponible',
-  reservado: 'Reservado',
-  vendido: 'Vendido',
-}
 
 export default function VehicleCard({
   vehicle,
   exchangeRate,
+  large = false,
+  sizes = '(max-width: 639px) 100vw, (max-width: 1099px) 50vw, 25vw',
   onCompareToggle,
-  isComparing,
+  isComparing = false,
+  compareDisabled = false,
 }) {
-  const primaryImage =
-    vehicle.vehicle_images?.find((img) => img.is_primary) ||
-    vehicle.vehicle_images?.[0]
-
-  const priceUSD = vehicle.price_usd
-    ? Number(vehicle.price_usd).toLocaleString('en-US')
-    : null
-
-  const priceDOP =
-    vehicle.price_usd && exchangeRate
-      ? (Number(vehicle.price_usd) * exchangeRate).toLocaleString('en-US', {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0,
-        })
-      : null
-
-  const mileageFormatted = vehicle.mileage
-    ? Number(vehicle.mileage).toLocaleString('en-US')
-    : null
-
-  const handleCompare = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (onCompareToggle) onCompareToggle(vehicle.id)
-  }
-
-  const detailHref = `/vehiculo/${vehicle.id}`
-  const ariaLabel = `${vehicle.brand} ${vehicle.model} ${vehicle.year}`
+  const image = primaryImage(vehicle)
+  const name = vehicleName(vehicle)
+  const price = formatUSD(vehicle.price_usd)
+  const pesos = formatDOP(vehicle.price_usd, exchangeRate)
+  const status = normalizeKey(vehicle.status)
+  const monthly = status === 'vendido' ? null : estimateMonthly(vehicle.price_usd)
+  const facts = [
+    vehicle.year,
+    formatKm(vehicle.mileage),
+    labelFor('transmission', vehicle.transmission),
+    labelFor('fuel_type', vehicle.fuel_type),
+  ].filter(Boolean)
 
   return (
-    <article className="v-card">
-      <Link to={detailHref} className="v-card__media-link" aria-label={ariaLabel}>
-        <div className="v-card__media">
-          {primaryImage ? (
-            <img
-              src={primaryImage.image_url}
-              alt={`${vehicle.year} ${vehicle.brand} ${vehicle.model}`}
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <div className="v-card__media-placeholder">Sin imagen</div>
-          )}
-
-          {vehicle.status && (
-            <span className={`v-card__status v-card__status--${vehicle.status}`}>
-              {STATUS_LABELS[vehicle.status] || vehicle.status}
-            </span>
-          )}
-        </div>
-      </Link>
-
-      {onCompareToggle && (
-        <button
-          type="button"
-          className="v-card__compare"
-          onClick={handleCompare}
-          aria-pressed={!!isComparing}
-          aria-label={
-            isComparing
-              ? `Quitar ${ariaLabel} de comparación`
-              : `Agregar ${ariaLabel} a comparación`
-          }
-        >
-          <BiGitCompare aria-hidden="true" />
-        </button>
-      )}
+    <article className={`v-card${large ? ' v-card--large' : ''}${status === 'vendido' ? ' is-sold' : ''}`}>
+      <div className="v-card__media">
+        {image ? (
+          <img {...imageSources(image.image_url, sizes)} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <span className="v-card__no-photo">Foto en camino</span>
+        )}
+        {status && status !== 'disponible' && (
+          <span className={`status status--${status} v-card__status`}>
+            {labelFor('status', status)}
+          </span>
+        )}
+      </div>
 
       <div className="v-card__body">
-        <p className="eyebrow">
-          <span className="tabular">{vehicle.year}</span> · {vehicle.brand}
-        </p>
         <h3 className="v-card__title">
-          <Link to={detailHref}>{vehicle.model}</Link>
+          {/* El enlace se estira sobre toda la tarjeta (ver CSS) */}
+          <Link to={`/vehiculo/${vehicle.id}`}>{name}</Link>
         </h3>
-
-        {priceUSD ? (
-          <p className="v-card__price tabular">
-            <span aria-hidden="true">$</span>
-            <span className="sr-only">USD </span>
-            {priceUSD}
-          </p>
-        ) : (
-          <p className="v-card__price v-card__price--consult">
-            Consultar precio
-          </p>
-        )}
-        {priceDOP && (
-          <p className="v-card__price-alt tabular">
-            <span aria-hidden="true">RD$</span>
-            <span className="sr-only">Peso dominicano </span> {priceDOP}
-          </p>
-        )}
-
-        <hr className="v-card__divider" aria-hidden="true" />
-
-        <ul className="v-card__specs">
-          {mileageFormatted && (
-            <li>
-              <span className="tabular">{mileageFormatted}</span> km
-            </li>
-          )}
-          {vehicle.transmission && <li>{vehicle.transmission}</li>}
-          {vehicle.fuel_type && <li>{vehicle.fuel_type}</li>}
-          {vehicle.color && <li>{vehicle.color}</li>}
+        <ul className="v-card__facts tabular">
+          {facts.map((fact) => <li key={fact}>{fact}</li>)}
         </ul>
+        <div className="v-card__prices tabular">
+          <p className="v-card__price">{price || 'Consultar precio'}</p>
+          {monthly && (
+            <p className="v-card__monthly">
+              {formatUSD(monthly)} al mes<span className="sr-only">, cuota estimada</span>
+            </p>
+          )}
+          {pesos && <p className="v-card__pesos">{pesos}</p>}
+        </div>
       </div>
+
+      {onCompareToggle && (
+        <label className="v-card__compare">
+          <input
+            type="checkbox"
+            checked={isComparing}
+            disabled={compareDisabled && !isComparing}
+            onChange={() => onCompareToggle(vehicle.id)}
+          />
+          Comparar<span className="sr-only"> {name} {vehicle.year}</span>
+        </label>
+      )}
     </article>
+  )
+}
+
+/** Misma anatomía que la tarjeta, para que la carga no mueva la página. */
+export function VehicleCardSkeleton({ large = false }) {
+  return (
+    <div className={`v-card v-card--skeleton${large ? ' v-card--large' : ''}`} aria-hidden="true">
+      <div className="v-card__media" />
+      <div className="v-card__body">
+        <span style={{ width: '62%' }} />
+        <span style={{ width: '84%' }} />
+        <span style={{ width: '46%' }} />
+      </div>
+    </div>
   )
 }

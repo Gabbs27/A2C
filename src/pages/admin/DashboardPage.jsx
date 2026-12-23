@@ -1,79 +1,119 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '../../context/AuthContext'
+import { FiEdit2, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi'
 import { supabase, isSupabaseConfigured } from '../../lib/supabase'
-import { FiPlus, FiEdit, FiTrash2, FiLogOut, FiSave } from 'react-icons/fi'
-import EmptyState from '../../components/EmptyState'
+import {
+  choicesFor, formatUSD, imageSources, labelFor, normalizeKey, primaryImage, vehicleName,
+} from '../../lib/vehicles'
+import { PageLoading } from '../../components/Layout'
+import Dialog from '../../components/Dialog'
 import SEO from '../../components/SEO'
 import './DashboardPage.css'
 
-const STATUS_OPTIONS = [
-  { value: 'disponible', short: 'D', label: 'Disponible' },
-  { value: 'vendido', short: 'V', label: 'Vendido' },
-  { value: 'reservado', short: 'R', label: 'Reservado' },
+const TABS = [
+  { value: '', label: 'Todos' },
+  { value: 'disponible', label: 'Disponibles' },
+  { value: 'reservado', label: 'Reservados' },
+  { value: 'vendido', label: 'Vendidos' },
 ]
 
-const primaryImage = (vehicle) => {
-  const images = vehicle.vehicle_images || []
+const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })
+
+function RateForm({ rate, onSaved }) {
+  const [value, setValue] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  const save = async (e) => {
+    e.preventDefault()
+    const parsed = parseFloat(value)
+    if (!(parsed > 0)) {
+      setMessage({ type: 'error', text: 'Escribe una tasa mayor que cero, por ejemplo 58.50.' })
+      return
+    }
+    setSaving(true)
+    setMessage(null)
+    const { error } = await supabase.from('exchange_rates').insert({ usd_to_dop: parsed })
+    setSaving(false)
+    if (error) {
+      console.error('Error actualizando la tasa:', error)
+      setMessage({ type: 'error', text: 'No se guardó la tasa. Revisa tu conexión e inténtalo de nuevo.' })
+      return
+    }
+    setValue('')
+    setMessage({ type: 'ok', text: 'Tasa guardada. Los precios en pesos ya usan la nueva.' })
+    onSaved({ usd_to_dop: parsed, updated_at: new Date().toISOString() })
+  }
+
   return (
-    images.find((img) => img.is_primary) ||
-    [...images].sort(
-      (a, b) => (a.display_order || 0) - (b.display_order || 0)
-    )[0] ||
-    null
+    <section className="rate" aria-labelledby="rate-title">
+      <div>
+        <h2 id="rate-title">Tasa del dólar</h2>
+        <p className="tabular">
+          {rate ? (
+            <>
+              <strong>RD${Number(rate.usd_to_dop).toFixed(2)}</strong> desde el {formatDate(rate.updated_at)}
+            </>
+          ) : (
+            'Sin tasa guardada: la web usa la de referencia.'
+          )}
+        </p>
+      </div>
+      <form onSubmit={save} noValidate>
+        <div className="field">
+          <label htmlFor="new-rate">Nueva tasa (RD$ por US$1)</label>
+          <input
+            id="new-rate"
+            className="input tabular"
+            type="number"
+            step="0.01"
+            min="0.01"
+            inputMode="decimal"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
+        <button type="submit" className="btn btn--dark" disabled={saving || !value}>
+          {saving ? 'Guardando…' : 'Guardar tasa'}
+        </button>
+      </form>
+      {message && (
+        <p className={`notice notice--${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>
+          {message.text}
+        </p>
+      )}
+    </section>
   )
 }
 
-const DashboardPage = () => {
-  const { signOut } = useAuth()
-  const navigate = useNavigate()
+export default function DashboardPage() {
   const queryClient = useQueryClient()
-
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [vehicles, setVehicles] = useState([])
+  const [rate, setRate] = useState(null)
 
-  // Exchange rate state
-  const [currentRate, setCurrentRate] = useState(null)
-  const [newRate, setNewRate] = useState('')
-  const [rateLoading, setRateLoading] = useState(false)
-  const [rateMessage, setRateMessage] = useState({ text: '', type: '' })
-
-  // Row actions state
-  const [togglingId, setTogglingId] = useState(null)
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
+  const [tab, setTab] = useState('')
+  const [search, setSearch] = useState('')
+  const [busyId, setBusyId] = useState(null)
+  const [toDelete, setToDelete] = useState(null)
   const [actionError, setActionError] = useState('')
-
-  const stats = useMemo(
-    () => ({
-      total: vehicles.length,
-      disponible: vehicles.filter((v) => v.status === 'disponible').length,
-      vendido: vehicles.filter((v) => v.status === 'vendido').length,
-      reservado: vehicles.filter((v) => v.status === 'reservado').length,
-    }),
-    [vehicles]
-  )
 
   const fetchData = useCallback(async () => {
     if (!isSupabaseConfigured) {
-      setLoadError(
-        'El backend no está configurado. Defina las credenciales de Supabase para administrar el inventario.'
-      )
+      setLoadError('Falta conectar la base de datos. Configura las credenciales de Supabase para administrar el inventario.')
       setLoading(false)
       return
     }
+    setLoading(true)
+    setLoadError('')
     try {
-      setLoading(true)
-      setLoadError('')
-
       const [vehiclesRes, rateRes] = await Promise.all([
         supabase
           .from('vehicles')
-          .select(
-            'id, brand, model, year, price_usd, status, created_at, vehicle_images(image_url, is_primary, display_order)'
-          )
+          .select('id, brand, model, year, price_usd, status, featured, created_at, vehicle_images(image_url, is_primary, display_order)')
           .order('created_at', { ascending: false }),
         supabase
           .from('exchange_rates')
@@ -81,14 +121,12 @@ const DashboardPage = () => {
           .order('updated_at', { ascending: false })
           .limit(1),
       ])
-
       if (vehiclesRes.error) throw vehiclesRes.error
-
       setVehicles(vehiclesRes.data || [])
-      setCurrentRate(rateRes.data?.[0] || null)
+      setRate(rateRes.data?.[0] || null)
     } catch (err) {
-      console.error('Error cargando datos del panel:', err)
-      setLoadError('No se pudieron cargar los datos del panel.')
+      console.error('Error cargando el panel:', err)
+      setLoadError('No pudimos cargar el inventario. Revisa tu conexión e inténtalo de nuevo.')
     } finally {
       setLoading(false)
     }
@@ -98,435 +136,220 @@ const DashboardPage = () => {
     fetchData()
   }, [fetchData])
 
-  // El mensaje de éxito de la tasa se limpia solo; los errores permanecen
-  useEffect(() => {
-    if (rateMessage.type !== 'success') return
-    const timer = setTimeout(() => setRateMessage({ text: '', type: '' }), 4000)
-    return () => clearTimeout(timer)
-  }, [rateMessage])
+  const counts = useMemo(() => {
+    const result = { '': vehicles.length }
+    vehicles.forEach((v) => {
+      const key = normalizeKey(v.status)
+      result[key] = (result[key] || 0) + 1
+    })
+    return result
+  }, [vehicles])
 
-  const handleSignOut = async () => {
-    await signOut()
-    navigate('/')
-  }
+  const visible = useMemo(() => {
+    const words = normalizeKey(search).split(/\s+/).filter(Boolean)
+    return vehicles.filter((v) => {
+      if (tab && normalizeKey(v.status) !== tab) return false
+      const text = normalizeKey(`${vehicleName(v)} ${v.year}`)
+      return words.every((w) => text.includes(w))
+    })
+  }, [vehicles, tab, search])
 
-  const handleUpdateRate = async (e) => {
-    e.preventDefault()
-    const parsed = parseFloat(newRate)
-    if (isNaN(parsed) || parsed <= 0) {
-      setRateMessage({
-        text: 'Ingrese una tasa válida mayor que cero.',
-        type: 'error',
-      })
-      return
-    }
+  const setStatus = (id, status) =>
+    setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)))
 
-    setRateLoading(true)
-    setRateMessage({ text: '', type: '' })
-
-    try {
-      const { error } = await supabase
-        .from('exchange_rates')
-        .insert({ usd_to_dop: parsed })
-
-      if (error) throw error
-
-      setCurrentRate({
-        usd_to_dop: parsed,
-        updated_at: new Date().toISOString(),
-      })
-      setNewRate('')
-      setRateMessage({ text: 'Tasa actualizada correctamente.', type: 'success' })
-      queryClient.invalidateQueries()
-    } catch (err) {
-      console.error('Error actualizando la tasa:', err)
-      setRateMessage({ text: 'Error al actualizar la tasa.', type: 'error' })
-    } finally {
-      setRateLoading(false)
-    }
-  }
-
-  const handleStatusToggle = async (vehicleId, newStatus) => {
-    const previous = vehicles
-    const current = previous.find((v) => v.id === vehicleId)
-    if (!current || current.status === newStatus || togglingId) return
-
+  const changeStatus = async (vehicle, status) => {
     setActionError('')
-    setTogglingId(vehicleId)
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === vehicleId ? { ...v, status: newStatus } : v))
-    )
-
+    setBusyId(vehicle.id)
+    setStatus(vehicle.id, status)
+    // .select().single(): si la fila no se actualizó (permisos, borrada) da error
     const { error } = await supabase
       .from('vehicles')
-      .update({ status: newStatus })
-      .eq('id', vehicleId)
-
+      .update({ status })
+      .eq('id', vehicle.id)
+      .select('id')
+      .single()
     if (error) {
       console.error('Error actualizando estado:', error)
-      setVehicles(previous)
-      setActionError(
-        `No se pudo actualizar el estado de ${current.brand} ${current.model}. Inténtelo de nuevo.`
-      )
+      setStatus(vehicle.id, vehicle.status)
+      setActionError(`No se cambió el estado del ${vehicleName(vehicle)}. Inténtalo de nuevo.`)
     } else {
       queryClient.invalidateQueries()
     }
-    setTogglingId(null)
+    setBusyId(null)
   }
 
-  const handleDelete = async (vehicle) => {
+  const deleteVehicle = async () => {
+    const vehicle = toDelete
     setActionError('')
-    setDeletingId(vehicle.id)
-
+    setBusyId(vehicle.id)
     try {
-      const { data: files } = await supabase.storage
-        .from('vehicle-images')
-        .list(`${vehicle.id}/`)
-
-      if (files && files.length > 0) {
-        const filePaths = files.map((f) => `${vehicle.id}/${f.name}`)
-        await supabase.storage.from('vehicle-images').remove(filePaths)
-      }
-
-      // Borrar el vehículo (el cascade elimina las filas de vehicle_images)
+      // Primero la ficha: si falla, el vehículo conserva sus fotos
       const { error } = await supabase
         .from('vehicles')
         .delete()
         .eq('id', vehicle.id)
-
+        .select('id')
+        .single()
       if (error) throw error
-
       setVehicles((prev) => prev.filter((v) => v.id !== vehicle.id))
       queryClient.invalidateQueries()
+
+      const bucket = supabase.storage.from('vehicle-images')
+      const { data: files } = await bucket.list(vehicle.id)
+      if (files?.length) await bucket.remove(files.map((f) => `${vehicle.id}/${f.name}`))
     } catch (err) {
       console.error('Error eliminando vehículo:', err)
-      setActionError(
-        `No se pudo eliminar ${vehicle.brand} ${vehicle.model}. Inténtelo de nuevo.`
-      )
+      setActionError(`No se eliminó el ${vehicleName(vehicle)}. Inténtalo de nuevo.`)
     } finally {
-      setDeletingId(null)
-      setConfirmDeleteId(null)
+      setBusyId(null)
+      setToDelete(null)
     }
   }
 
-  const formatPrice = (price) => {
-    if (price == null) return '—'
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(price)
-  }
+  const seo = <SEO title="Panel de administración" noIndex />
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return ''
-    return new Date(dateStr).toLocaleDateString('es-DO', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    })
-  }
+  if (loading) return <>{seo}<PageLoading label="Cargando inventario…" /></>
 
-  const navigateToAdd = () => navigate('/admin/vehiculos/nuevo')
-
-  return (
-    <div className="dashboard-page">
-      <SEO title="Panel de administración" noIndex />
-
-      <div className="container">
-        <header className="dashboard-header">
-          <div>
-            <span className="eyebrow">A2C International</span>
-            <h1 className="dashboard-title">Panel de administración</h1>
-          </div>
-          <button
-            type="button"
-            className="dashboard-logout-btn"
-            onClick={handleSignOut}
-          >
-            <FiLogOut aria-hidden="true" />
-            Cerrar sesión
-          </button>
-        </header>
-
-        {loading ? (
-          <div className="dashboard-loading" role="status">
-            <div className="spinner" />
-            <p>Cargando panel...</p>
-          </div>
-        ) : loadError ? (
-          <div className="dashboard-load-error" role="alert">
-            <p>{loadError}</p>
-            {isSupabaseConfigured && (
-              <button
-                type="button"
-                className="dashboard-retry-btn"
-                onClick={fetchData}
-              >
-                Reintentar
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            {/* Stats */}
-            <section className="dashboard-stats" aria-label="Resumen del inventario">
-              <div className="dashboard-stat">
-                <div className="dashboard-stat__label">Total de vehículos</div>
-                <div className="dashboard-stat__value tabular">{stats.total}</div>
-              </div>
-              <div className="dashboard-stat">
-                <div className="dashboard-stat__label">Disponibles</div>
-                <div className="dashboard-stat__value dashboard-stat__value--success tabular">
-                  {stats.disponible}
-                </div>
-              </div>
-              <div className="dashboard-stat">
-                <div className="dashboard-stat__label">Reservados</div>
-                <div className="dashboard-stat__value dashboard-stat__value--warning tabular">
-                  {stats.reservado}
-                </div>
-              </div>
-              <div className="dashboard-stat">
-                <div className="dashboard-stat__label">Vendidos</div>
-                <div className="dashboard-stat__value dashboard-stat__value--danger tabular">
-                  {stats.vendido}
-                </div>
-              </div>
-            </section>
-
-            {/* Tasa de cambio */}
-            <section className="dashboard-rate" aria-labelledby="rate-title">
-              <h2 id="rate-title" className="dashboard-rate__title">
-                Tasa de cambio (USD → DOP)
-              </h2>
-              <p className="dashboard-rate__current">
-                Tasa actual:{' '}
-                <strong className="tabular">
-                  {currentRate
-                    ? `RD$ ${Number(currentRate.usd_to_dop).toFixed(2)}`
-                    : 'No configurada'}
-                </strong>
-                {currentRate?.updated_at && (
-                  <span className="dashboard-rate__date">
-                    ({formatDate(currentRate.updated_at)})
-                  </span>
-                )}
-              </p>
-              <form className="dashboard-rate__form" onSubmit={handleUpdateRate} noValidate>
-                <div className="dashboard-rate__field">
-                  <label htmlFor="new-rate">Nueva tasa</label>
-                  <input
-                    id="new-rate"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    inputMode="decimal"
-                    placeholder="Ej: 58.50"
-                    value={newRate}
-                    onChange={(e) => setNewRate(e.target.value)}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="dashboard-rate__btn"
-                  disabled={rateLoading || !newRate}
-                >
-                  <FiSave aria-hidden="true" />
-                  {rateLoading ? 'Guardando...' : 'Guardar'}
-                </button>
-              </form>
-              {rateMessage.text && (
-                <p
-                  className={`dashboard-rate__msg dashboard-rate__msg--${rateMessage.type}`}
-                  role={rateMessage.type === 'error' ? 'alert' : 'status'}
-                >
-                  {rateMessage.text}
-                </p>
-              )}
-            </section>
-
-            {/* Inventario */}
-            <section aria-labelledby="vehicles-title">
-              <div className="dashboard-toolbar">
-                <h2 id="vehicles-title" className="dashboard-toolbar__title">
-                  Vehículos{' '}
-                  <span className="dashboard-toolbar__count tabular">
-                    ({vehicles.length})
-                  </span>
-                </h2>
-                <Link to="/admin/vehiculos/nuevo" className="dashboard-new-btn">
-                  <FiPlus aria-hidden="true" />
-                  Agregar vehículo
-                </Link>
-              </div>
-
-              {actionError && (
-                <div className="dashboard-alert" role="alert">
-                  {actionError}
-                </div>
-              )}
-
-              {vehicles.length === 0 ? (
-                <EmptyState
-                  icon={FiPlus}
-                  title="No hay vehículos aún"
-                  message="Comience agregando su primer vehículo al inventario."
-                  action={{ label: 'Agregar vehículo', onClick: navigateToAdd }}
-                />
-              ) : (
-                <div className="dashboard-table-wrapper">
-                  <table className="dashboard-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Vehículo</th>
-                        <th scope="col">Precio</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Cambiar estado</th>
-                        <th scope="col">Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {vehicles.map((vehicle) => {
-                        const image = primaryImage(vehicle)
-                        const busy =
-                          togglingId === vehicle.id || deletingId === vehicle.id
-                        return (
-                          <tr key={vehicle.id}>
-                            <td className="dashboard-table__vehicle">
-                              <div className="dashboard-table__vehicle-cell">
-                                {image ? (
-                                  <img
-                                    className="dashboard-table__thumb"
-                                    src={image.image_url}
-                                    alt=""
-                                    loading="lazy"
-                                    width="64"
-                                    height="44"
-                                  />
-                                ) : (
-                                  <span
-                                    className="dashboard-table__thumb dashboard-table__thumb--empty"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span className="dashboard-table__vehicle-info">
-                                  <span className="dashboard-table__name">
-                                    {vehicle.brand} {vehicle.model}
-                                  </span>
-                                  <span className="dashboard-table__meta tabular">
-                                    {vehicle.year} · {formatDate(vehicle.created_at)}
-                                  </span>
-                                </span>
-                              </div>
-                            </td>
-                            <td className="dashboard-table__price tabular">
-                              {formatPrice(vehicle.price_usd)}
-                            </td>
-                            <td>
-                              <span
-                                className={`dashboard-status-badge dashboard-status-badge--${vehicle.status}`}
-                              >
-                                {vehicle.status}
-                              </span>
-                            </td>
-                            <td>
-                              <div
-                                className="dashboard-status-toggle"
-                                role="group"
-                                aria-label={`Cambiar estado de ${vehicle.brand} ${vehicle.model}`}
-                              >
-                                {STATUS_OPTIONS.map((option) => (
-                                  <button
-                                    key={option.value}
-                                    type="button"
-                                    className={`dashboard-status-toggle__btn dashboard-status-toggle__btn--${option.value} ${
-                                      vehicle.status === option.value
-                                        ? 'is-active'
-                                        : ''
-                                    }`}
-                                    onClick={() =>
-                                      handleStatusToggle(vehicle.id, option.value)
-                                    }
-                                    disabled={busy}
-                                    title={option.label}
-                                    aria-pressed={vehicle.status === option.value}
-                                    aria-label={`Marcar como ${option.label.toLowerCase()}`}
-                                  >
-                                    {option.short}
-                                  </button>
-                                ))}
-                              </div>
-                            </td>
-                            <td>
-                              <div className="dashboard-table__actions">
-                                {confirmDeleteId === vehicle.id ? (
-                                  <>
-                                    <span className="dashboard-confirm-label">
-                                      ¿Eliminar?
-                                    </span>
-                                    <button
-                                      type="button"
-                                      className="dashboard-action-btn dashboard-action-btn--danger"
-                                      onClick={() => handleDelete(vehicle)}
-                                      disabled={deletingId === vehicle.id}
-                                    >
-                                      {deletingId === vehicle.id
-                                        ? 'Eliminando...'
-                                        : 'Sí'}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="dashboard-action-btn"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      disabled={deletingId === vehicle.id}
-                                    >
-                                      No
-                                    </button>
-                                  </>
-                                ) : (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="dashboard-action-btn dashboard-action-btn--edit"
-                                      onClick={() =>
-                                        navigate(`/admin/vehiculos/${vehicle.id}`)
-                                      }
-                                      disabled={busy}
-                                    >
-                                      <FiEdit aria-hidden="true" />
-                                      Editar
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="dashboard-action-btn dashboard-action-btn--delete"
-                                      onClick={() => {
-                                        setActionError('')
-                                        setConfirmDeleteId(vehicle.id)
-                                      }}
-                                      disabled={busy}
-                                    >
-                                      <FiTrash2 aria-hidden="true" />
-                                      Eliminar
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </>
+  if (loadError) {
+    return (
+      <div className="page container dashboard">
+        {seo}
+        <h1>Panel</h1>
+        <p className="notice notice--error" role="alert">{loadError}</p>
+        {isSupabaseConfigured && (
+          <button type="button" className="btn btn--dark" onClick={fetchData}>Reintentar</button>
         )}
       </div>
+    )
+  }
+
+  return (
+    <div className="page container dashboard">
+      {seo}
+      <div className="dashboard__head">
+        <h1>Inventario</h1>
+        <Link to="/admin/vehiculos/nuevo" className="btn btn--primary">
+          <FiPlus aria-hidden="true" />
+          Agregar vehículo
+        </Link>
+      </div>
+
+      <RateForm
+        rate={rate}
+        onSaved={(next) => {
+          setRate(next)
+          queryClient.invalidateQueries()
+        }}
+      />
+
+      {vehicles.length === 0 ? (
+        <p className="lead">Aún no hay vehículos. Agrega el primero y aparecerá en la web.</p>
+      ) : (
+        <>
+          <div className="dashboard__tools">
+            <div className="segmented dashboard__tabs" role="radiogroup" aria-label="Estado">
+              {TABS.map(({ value, label }) => (
+                <label key={label} className="tabular">
+                  <input
+                    type="radio"
+                    name="tab"
+                    checked={tab === value}
+                    onChange={() => setTab(value)}
+                  />
+                  {label} ({counts[value] || 0})
+                </label>
+              ))}
+            </div>
+            <div className="dashboard__search">
+              <FiSearch aria-hidden="true" />
+              <input
+                type="search"
+                className="input"
+                placeholder="Buscar marca, modelo o año"
+                aria-label="Buscar marca, modelo o año"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {actionError && <p className="notice notice--error" role="alert">{actionError}</p>}
+
+          {visible.length === 0 && <p>Ningún vehículo coincide con la búsqueda.</p>}
+          <ul className="dashboard__list">
+            {visible.map((vehicle) => {
+              const image = primaryImage(vehicle)
+              const name = vehicleName(vehicle)
+              const status = normalizeKey(vehicle.status)
+              return (
+                <li key={vehicle.id} aria-busy={busyId === vehicle.id}>
+                  <div className="dashboard__thumb">
+                    {image && <img {...imageSources(image.image_url, '96px')} alt="" loading="lazy" />}
+                  </div>
+                  <div className="dashboard__name">
+                    <h2>{name} <span className="tabular">{vehicle.year}</span></h2>
+                    <p>
+                      {vehicle.featured && 'En la portada. '}
+                      {vehicle.created_at && `Agregado el ${formatDate(vehicle.created_at)}`}
+                    </p>
+                  </div>
+                  <p className="dashboard__price tabular">{formatUSD(vehicle.price_usd) || 'Sin precio'}</p>
+                  <select
+                    className={`select dashboard__status dashboard__status--${status}`}
+                    aria-label={`Estado del ${name}`}
+                    value={status}
+                    disabled={Boolean(busyId)}
+                    onChange={(e) => changeStatus(vehicle, e.target.value)}
+                  >
+                    {!labelFor('status', status) && <option value="">Sin estado</option>}
+                    {choicesFor('status').map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <div className="dashboard__actions">
+                    <Link to={`/admin/vehiculos/${vehicle.id}`} className="btn btn--sm btn--outline">
+                      <FiEdit2 aria-hidden="true" />
+                      Editar<span className="sr-only"> {name}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="dashboard__delete"
+                      aria-label={`Eliminar ${name}`}
+                      title="Eliminar"
+                      disabled={Boolean(busyId)}
+                      onClick={() => setToDelete(vehicle)}
+                    >
+                      <FiTrash2 aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+
+      {toDelete && (
+        <Dialog
+          className="confirm"
+          label={`Eliminar ${vehicleName(toDelete)}`}
+          onClose={() => !busyId && setToDelete(null)}
+        >
+          <h2>¿Eliminar el {vehicleName(toDelete)} {toDelete.year}?</h2>
+          <p>
+            Se borra de la web con todas sus fotos y no se puede recuperar. Si ya
+            se vendió, puedes marcarlo como vendido.
+          </p>
+          <div>
+            <button type="button" className="btn btn--outline" onClick={() => setToDelete(null)} disabled={Boolean(busyId)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn--danger" onClick={deleteVehicle} disabled={Boolean(busyId)}>
+              {busyId ? 'Eliminando…' : 'Eliminar'}
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
   )
 }
-
-export default DashboardPage

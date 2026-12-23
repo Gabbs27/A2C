@@ -1,37 +1,30 @@
-# A2C International — Sale and Services
+# A2C International, Sale and Services
 
-Web app de concesionaria de vehículos premium en República Dominicana. Diseño **dark-first, neo-classic magazine** (2026 refresh). Construida con React 18 + Vite + Supabase.
+Web de concesionario de vehículos en Santo Domingo: inventario con filtros,
+búsqueda por cuota mensual, comparador, calculadora de financiamiento, contacto
+por WhatsApp y panel de administración.
+
+Para cambiar textos, teléfono, horario o fotos: [`GUIA-RAPIDA.md`](GUIA-RAPIDA.md).
 
 ## Stack
 
-- **Framework:** React 18, React Router 7
-- **Build:** Vite 5
-- **Backend:** Supabase (PostgreSQL + Storage + Auth)
-- **Data layer:** TanStack Query (cache, stale-while-revalidate)
-- **Styling:** CSS con design tokens, variable fonts (Fraunces + Inter Tight) self-hosted
-- **SEO:** react-helmet-async, JSON-LD (AutoDealer + Vehicle), sitemap.xml
-- **Testing:** Playwright (E2E smoke)
-- **CI:** GitHub Actions (build + Lighthouse + E2E)
-- **Deploy:** Vercel (ver `vercel.json`) o GitHub Pages (ver `scripts.deploy`)
+- **Framework:** React 18, React Router 7, Vite 5
+- **Backend:** Supabase (PostgreSQL, Storage y Auth)
+- **Datos:** TanStack Query
+- **Estilos:** CSS con tokens, fuente Archivo Variable servida desde el propio sitio
+- **SEO:** react-helmet-async, JSON-LD (AutoDealer y Car), sitemap y robots generados en el build
+- **Tests:** `node --test` (unitarios) y Playwright (e2e)
+- **CI:** GitHub Actions (unitarios, build, Lighthouse y e2e)
+- **Deploy:** GitHub Pages o Vercel
 
-## Design System
+## Diseño
 
-Paleta **monocromática plata/negro + dorado como único acento**, optimizada para dark-first:
+Showroom claro. El grafito y la plata salen del logo; el ámbar es el único
+acento y se reserva para la acción principal. Una sola familia tipográfica:
+el ancho de la letra marca la jerarquía. Tokens y piezas base (botones, campos,
+estados) en [`src/index.css`](src/index.css).
 
-- Superficies: `--ink-950` · `--ink-900` · `--ink-800` · `--ink-700` · `--ink-600`
-- Plata (logo): `--silver-100` · `--silver-300` · `--silver-500` · `--silver-700`
-- Acento dorado: `--gold-400` · `--gold-500` · `--gold-600`
-- Semánticos: `--success` · `--warning` · `--danger` · `--info` · `--whatsapp`
-
-**Tipografía:**
-- `Fraunces` (variable, opsz + SOFT + wght axes) — display + body
-- `Inter Tight` (variable) — UI chrome (nav, buttons, labels)
-
-Todos los tokens en [`src/index.css`](src/index.css). Motion utilities en [`src/styles/motion.css`](src/styles/motion.css).
-
-**Design docs:**
-- [`docs/plans/2026-04-17-refresh-visual-2026-design.md`](docs/plans/2026-04-17-refresh-visual-2026-design.md)
-- [`docs/plans/2026-04-17-refresh-visual-2026-implementation.md`](docs/plans/2026-04-17-refresh-visual-2026-implementation.md)
+Los documentos de `docs/plans/` describen versiones anteriores del diseño.
 
 ## Desarrollo
 
@@ -55,10 +48,18 @@ sirve automáticamente un inventario de demostración local
 nunca se ve vacío ni roto. El admin, en cambio, muestra un aviso de backend no
 disponible. Toda lectura pública pasa por [`src/lib/api.js`](src/lib/api.js).
 
-**Recrear el backend:** en un proyecto Supabase nuevo ejecutar
-[`supabase/schema.sql`](supabase/schema.sql) y luego
-[`supabase/seed.sql`](supabase/seed.sql) (inventario inicial idéntico al demo),
-y crear el bucket público `vehicle-images` en Storage.
+### Base de datos
+
+En un proyecto Supabase nuevo:
+
+1. Ejecutar [`supabase/schema.sql`](supabase/schema.sql) en el SQL Editor.
+2. Opcional: ejecutar [`supabase/seed.sql`](supabase/seed.sql) para cargar los
+   mismos vehículos del modo demo. Se genera con `npm run seed`.
+3. Crear el bucket público `vehicle-images` en Storage.
+4. **Desactivar el registro público** (Authentication, Sign In / Providers) y
+   crear a mano el usuario del panel. Las políticas dejan escribir a cualquier
+   usuario autenticado: con el registro abierto, cualquiera podría editar el
+   inventario.
 
 Tablas esperadas en Supabase:
 - `vehicles` — id, brand, model, year, price_usd, mileage, status (disponible/reservado/vendido), featured, etc.
@@ -75,30 +76,29 @@ npm run build    # produces dist/
 npm run preview  # local production preview
 ```
 
-Bundle objetivo:
-- JS inicial (public): ~130kb gzipped (react + supabase + query + app shell)
-- CSS: ~15kb gzipped (compartido + por ruta)
-- Admin bundle se carga solo al entrar a `/admin/*`
-
 ## Testing
 
 ```bash
-npm run test:e2e       # headless Playwright
-npm run test:e2e:ui    # interactive UI mode
+npm test                               # unitarios: cuotas, horario, filtros
+npm run test:e2e                       # Playwright (necesita sus navegadores)
+PW_CHANNEL=chrome npm run test:e2e     # Playwright con el Chrome instalado
 ```
 
-Tests en [`tests/e2e/smoke.spec.js`](tests/e2e/smoke.spec.js). Cubren: home, inventario, búsqueda, admin login, skip-nav.
+Los e2e levantan sus propios servidores en los puertos 4183 (modo demo) y 4184
+(Supabase simulado: panel y caída del backend). No contactan ningún servicio real.
 
 ## Deploy
 
 El base path es dual: por defecto `/A2C/` (GitHub Pages); con
 `VITE_BASE_PATH=/` se construye para dominio raíz (Vercel). El dominio canónico
-para SEO se define con `VITE_SITE_URL` (default `https://a2cinternational.com`).
+para SEO, el sitemap y la imagen al compartir se define con `VITE_SITE_URL`. Sin
+ella se usa la dirección de producción de Vercel o, en su defecto, la de GitHub
+Pages. Al conectar el dominio propio hay que definirla.
 
-### Vercel (recomendado)
+### Vercel
 
 `vercel.json` incluye CSP estricta (sin `unsafe-inline` en scripts), HSTS,
-cache headers para assets/fonts, SPA rewrite y
+cache headers para assets, SPA rewrite y
 `buildCommand: "VITE_BASE_PATH=/ npm run build"`. Para desplegar:
 
 1. Conectar repo a Vercel
@@ -106,7 +106,7 @@ cache headers para assets/fonts, SPA rewrite y
 3. Output directory: `dist`
 4. Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Environment Variables
 
-### GitHub Pages (legacy)
+### GitHub Pages
 
 ```bash
 npm run deploy   # publica a gh-pages con base /A2C/
@@ -114,55 +114,28 @@ npm run deploy   # publica a gh-pages con base /A2C/
 
 ## Accesibilidad
 
-- WCAG AA mínimo (AAA en contraste de texto)
-- Focus visible con outline dorado
-- `prefers-reduced-motion` respetado en todas las animaciones
-- Skip-nav a `#main-content`
-- ARIA en carousel (Hero), modals (lightbox), toggles (compare), expandable (filtros)
-- Touch targets ≥44px
-
-## Performance
-
-- Self-hosted WOFF2 con `font-display: swap` + preload
-- Imágenes con `loading="lazy"` + `decoding="async"`
-- `<Picture>` component con WebP fallback
-- Code splitting por ruta (React.lazy)
-- Manual chunks: react-vendor, query-vendor, supabase
+Referencia: WCAG 2.2 AA. Objetivos táctiles de 44px, foco visible, diálogos
+nativos (`<dialog>`), `prefers-reduced-motion` y etiquetas en todos los campos.
 
 ## Estructura
 
 ```
 src/
-├─ components/
-│  ├─ ui/            Button
-│  ├─ Header, Hero, Footer, VehicleCard, Financing, ...
-│  ├─ ErrorBoundary, SEO, ScrollToTop, DemoNotice
-├─ pages/
-│  ├─ HomePage, InventoryPage, VehicleDetailPage, ComparePage
-│  ├─ PrivacyPage, TermsPage, NotFoundPage
-│  └─ admin/        LoginPage, DashboardPage, VehicleFormPage
-├─ hooks/            useReducedMotion, useIntersection
-├─ lib/              supabase, api (fallback demo), demoData, siteConfig,
-│                    queryClient, schema
-├─ context/          AuthContext
-├─ styles/           motion.css
-└─ index.css         design tokens
-
-public/
-├─ fonts/            Fraunces + Inter Tight WOFF2 + OFL licenses
-├─ hero/             imágenes del hero self-hosted
-├─ logo-dark.png     logo metálico sobre negro
-├─ logo-light.png    logo sobre fondo claro
-├─ icon-*.png        favicons + apple-touch-icon (desde el logo)
-├─ manifest.webmanifest
-├─ robots.txt
-├─ spa-redirect.js   restaura la URL tras 404.html (GH Pages)
-└─ 404.html          SPA redirect for GH Pages
+├─ components/   piezas compartidas y secciones de la portada
+├─ pages/        una por ruta; admin/ es el panel
+├─ hooks/        inventario, comparación, media queries
+├─ lib/          datos y reglas sin interfaz: api, filtros, cuotas, horario,
+│                formato de vehículos, SEO y siteConfig
+├─ context/      sesión del panel
+└─ index.css     tokens y piezas base
+scripts/         generador de supabase/seed.sql
+tests/           unit/ y e2e/
 ```
 
-Rutas públicas: `/` · `/inventario` · `/vehiculo/:id` · `/comparar` ·
-`/privacidad` · `/terminos` · 404 catch-all. Admin: `/admin/*`.
+Rutas públicas: `/`, `/inventario`, `/vehiculo/:id`, `/comparar`, `/privacidad`
+y `/terminos`. Panel: `/admin`.
 
 ## Licencia
 
-Código propietario de A2C International. Fuentes (Fraunces, Inter Tight) bajo SIL Open Font License 1.1 — ver `public/fonts/LICENSE-*.txt`.
+Código propietario de A2C International. Fuente Archivo bajo SIL Open Font
+License 1.1. Fotos de ejemplo de Unsplash.

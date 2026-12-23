@@ -1,5 +1,29 @@
 # Changelog - A2C INTERNATIONAL
 
+## Versión 4.0.0 - Diciembre 2026 (rediseño)
+
+### Diseño
+- Nueva identidad clara: grafito y plata del logo, ámbar para la acción
+  principal y una sola familia tipográfica (Archivo)
+- Portada con buscador por cuota mensual, tipo y marca
+- Barra inferior en el teléfono: inventario, WhatsApp y llamar; en la ficha,
+  precio y contacto siempre a mano
+- Formulario "Vende tu carro" que abre WhatsApp con los datos escritos
+- Aviso de abierto o cerrado según el horario real
+- Panel de administración rehecho: búsqueda, conteo por estado y estados con
+  palabras completas
+
+### Corregido
+- Las fotos del inventario, destacados y miniaturas no se veían
+- Las fotos de ejemplo no correspondían al vehículo anunciado
+- Colores y espacios que apuntaban a variables CSS inexistentes
+- Los valores guardados desde el panel salían en bruto ("automatica", "suv") y
+  editar un registro antiguo podía cambiar sus datos
+- Al volver de una ficha se perdía la posición en la lista
+- Un cuarto vehículo para comparar se ignoraba sin avisar
+- Borrar un vehículo eliminaba sus fotos aunque el borrado fallara después
+- La imagen al compartir y el sitemap apuntaban a un dominio que no responde
+
 ## Versión 3.0.0 - Junio 2026 (production ready)
 
 ### 🏗️ Resiliencia y datos

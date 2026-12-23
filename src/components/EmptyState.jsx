@@ -1,28 +1,22 @@
+import { WhatsAppLink } from './ExternalLink'
 import './EmptyState.css'
 
-export default function EmptyState({ icon: Icon, eyebrow, title, message, action, variant = 'default' }) {
-  const isError = variant === 'error'
+/** as="h1" cuando el aviso ocupa la página entera. */
+export default function EmptyState({ as: Title = 'h2', icon: Icon, title, message, action, whatsapp, isError = false }) {
   return (
-    <div
-      className={`empty-state${isError ? ' empty-state--error' : ''}`}
-      role={isError ? 'alert' : 'status'}
-    >
-      {Icon && (
-        <div className="empty-state__icon" aria-hidden="true">
-          <Icon size={48} />
+    <div className="empty-state" role={isError ? 'alert' : undefined}>
+      {Icon && <Icon className="empty-state__icon" aria-hidden="true" />}
+      <Title className="empty-state__title">{title}</Title>
+      {message && <p>{message}</p>}
+      {(action || whatsapp) && (
+        <div className="empty-state__actions">
+          {action && (
+            <button type="button" className="btn btn--dark" onClick={action.onClick}>
+              {action.label}
+            </button>
+          )}
+          {whatsapp && <WhatsAppLink message={whatsapp}>Pídelo por WhatsApp</WhatsAppLink>}
         </div>
-      )}
-      {eyebrow && <p className="eyebrow empty-state__eyebrow">{eyebrow}</p>}
-      {title && <h3 className="empty-state__title">{title}</h3>}
-      {message && <p className="empty-state__message">{message}</p>}
-      {action && (
-        <button
-          type="button"
-          className="btn btn--primary btn--md"
-          onClick={action.onClick}
-        >
-          {action.label}
-        </button>
       )}
     </div>
   )

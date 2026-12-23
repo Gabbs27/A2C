@@ -1,14 +1,15 @@
-import {
-  SITE_NAME,
-  PHONE_E164,
-  ADDRESS,
-  HOURS_SCHEMA,
-} from './siteConfig'
+import { ADDRESS, PHONE_E164, SITE_NAME } from './siteConfig'
+import { scheduleSchema } from './hours'
+import { labelFor, normalizeKey, primaryImage, vehicleName } from './vehicles'
 
-// Dominio canónico. En despliegues alternativos definir VITE_SITE_URL.
-const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || 'https://a2cinternational.com'
-).replace(/\/$/, '')
+// Dirección pública del sitio. La resuelve vite.config.js según el despliegue.
+export const SITE_URL = import.meta.env.VITE_SITE_URL
+
+const AVAILABILITY = {
+  disponible: 'https://schema.org/InStock',
+  reservado: 'https://schema.org/LimitedAvailability',
+  vendido: 'https://schema.org/SoldOut',
+}
 
 export function autoDealerSchema() {
   return {
@@ -16,9 +17,8 @@ export function autoDealerSchema() {
     '@type': 'AutoDealer',
     name: SITE_NAME,
     url: SITE_URL,
-    image: `${SITE_URL}/logo-dark.png`,
+    image: `${SITE_URL}/og.jpg`,
     telephone: PHONE_E164,
-    priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
       addressCountry: ADDRESS.country,
@@ -26,66 +26,46 @@ export function autoDealerSchema() {
       streetAddress: ADDRESS.street,
       postalCode: ADDRESS.postalCode,
     },
-    openingHoursSpecification: HOURS_SCHEMA.map((spec) => ({
-      '@type': 'OpeningHoursSpecification',
-      ...spec,
-    })),
+    openingHoursSpecification: scheduleSchema(),
   }
 }
 
 export function vehicleSchema(vehicle) {
-  if (!vehicle) return null
+  const url = `${SITE_URL}/vehiculo/${vehicle.id}`
+  const itemCondition =
+    normalizeKey(vehicle.condition) === 'nuevo'
+      ? 'https://schema.org/NewCondition'
+      : 'https://schema.org/UsedCondition'
+
+  // JSON.stringify descarta las claves undefined: los datos que falten no salen
   return {
     '@context': 'https://schema.org',
     '@type': 'Car',
-    name: `${vehicle.year} ${vehicle.brand} ${vehicle.model}`,
-    url: `${SITE_URL}/vehiculo/${vehicle.id}`,
+    name: `${vehicleName(vehicle)} ${vehicle.year}`,
+    url,
+    image: primaryImage(vehicle)?.image_url,
     brand: { '@type': 'Brand', name: vehicle.brand },
     model: vehicle.model,
-    vehicleModelDate: vehicle.year,
-    itemCondition:
-      vehicle.condition?.toLowerCase() === 'nuevo'
-        ? 'https://schema.org/NewCondition'
-        : 'https://schema.org/UsedCondition',
-    ...(vehicle.mileage
+    vehicleModelDate: String(vehicle.year),
+    itemCondition,
+    mileageFromOdometer: vehicle.mileage
+      ? { '@type': 'QuantitativeValue', value: vehicle.mileage, unitCode: 'KMT' }
+      : undefined,
+    color: vehicle.color || undefined,
+    fuelType: labelFor('fuel_type', vehicle.fuel_type) || undefined,
+    vehicleTransmission: labelFor('transmission', vehicle.transmission) || undefined,
+    bodyType: labelFor('body_type', vehicle.body_type) || undefined,
+    vehicleIdentificationNumber: vehicle.vin || undefined,
+    offers: vehicle.price_usd
       ? {
-          mileageFromOdometer: {
-            '@type': 'QuantitativeValue',
-            value: vehicle.mileage,
-            unitCode: 'KMT',
-          },
+          '@type': 'Offer',
+          price: vehicle.price_usd,
+          priceCurrency: 'USD',
+          url,
+          itemCondition,
+          availability: AVAILABILITY[normalizeKey(vehicle.status)] || AVAILABILITY.disponible,
+          seller: { '@type': 'AutoDealer', name: SITE_NAME },
         }
-      : {}),
-    ...(vehicle.color ? { color: vehicle.color } : {}),
-    ...(vehicle.fuel_type ? { fuelType: vehicle.fuel_type } : {}),
-    ...(vehicle.transmission ? { vehicleTransmission: vehicle.transmission } : {}),
-    ...(vehicle.body_type ? { bodyType: vehicle.body_type } : {}),
-    ...(vehicle.vin ? { vehicleIdentificationNumber: vehicle.vin } : {}),
-    ...(vehicle.price_usd
-      ? {
-          offers: {
-            '@type': 'Offer',
-            price: vehicle.price_usd,
-            priceCurrency: 'USD',
-            url: `${SITE_URL}/vehiculo/${vehicle.id}`,
-            itemCondition:
-              vehicle.condition?.toLowerCase() === 'nuevo'
-                ? 'https://schema.org/NewCondition'
-                : 'https://schema.org/UsedCondition',
-            availability:
-              vehicle.status === 'disponible'
-                ? 'https://schema.org/InStock'
-                : vehicle.status === 'reservado'
-                ? 'https://schema.org/PreOrder'
-                : 'https://schema.org/SoldOut',
-            seller: { '@type': 'AutoDealer', name: SITE_NAME },
-          },
-        }
-      : {}),
-    ...(vehicle.vehicle_images?.[0]?.image_url
-      ? { image: vehicle.vehicle_images[0].image_url }
-      : {}),
+      : undefined,
   }
 }
-
-export { SITE_URL }

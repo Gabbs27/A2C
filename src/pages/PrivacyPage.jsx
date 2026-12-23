@@ -4,16 +4,15 @@ import './LegalPage.css'
 
 export default function PrivacyPage() {
   return (
-    <div className="legal-page">
+    <div className="page">
       <SEO
         title="Política de privacidad"
         description={`Cómo ${SITE_NAME} recopila, usa y protege tus datos personales.`}
         url="/privacidad"
       />
-      <div className="container legal-page__inner">
-        <p className="eyebrow legal-page__eyebrow">Legal</p>
-        <h1 className="display-xl legal-page__title">Política de privacidad.</h1>
-        <p className="legal-page__updated">Última actualización: junio 2026</p>
+      <div className="container legal">
+        <h1>Política de privacidad</h1>
+        <p className="legal__updated">Última actualización: junio 2026</p>
 
         <section>
           <h2>Quiénes somos</h2>

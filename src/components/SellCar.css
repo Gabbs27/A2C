@@ -1,0 +1,28 @@
+.sell {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: var(--space-6) clamp(2rem, 6vw, 6rem);
+}
+
+.sell__lead {
+  margin-top: var(--space-4);
+}
+
+.sell__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.sell__car,
+.sell__submit {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 899px) {
+  .sell {
+    grid-template-columns: 1fr;
+  }
+}

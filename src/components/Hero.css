@@ -1,166 +1,91 @@
 .hero {
+  background: var(--silver);
+}
+
+.hero__stage {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 640px;
+  height: clamp(560px, 50vw, 760px);
   overflow: hidden;
-  background: var(--ink-950);
   isolation: isolate;
 }
 
-/* ─── Slides ─── */
-.hero__slide {
+.hero__photo {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1);
-  transition: opacity var(--duration-epic) var(--ease-magazine);
-  z-index: 0;
-}
-.hero__slide.is-active {
-  opacity: 1;
-  animation: heroKenBurns 9s linear both;
-}
-@keyframes heroKenBurns {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
+  z-index: -2;
+  width: 100%;
+  max-width: 1680px;
+  height: 100%;
+  margin-inline: auto;
+  object-fit: cover;
+  object-position: 50% 56%;
 }
 
-/* ─── Overlay ─── */
-.hero__overlay {
+/* Neblina de estudio: despeja el cielo para el titular sin oscurecer el carro */
+.hero__stage::before {
+  content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 11, 0.4) 0%,
-    rgba(10, 10, 11, 0.55) 60%,
-    rgba(10, 10, 11, 0.85) 100%
+    var(--silver) 0%,
+    rgb(237 238 240 / 0.94) 24%,
+    rgb(237 238 240 / 0.55) 40%,
+    rgb(237 238 240 / 0) 56%
   );
-  z-index: 1;
 }
 
-/* ─── Content ─── */
-.hero__content {
+.hero__copy {
+  padding-top: clamp(1.75rem, 2.4vw, 3.25rem);
+}
+
+.hero__copy h1 {
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 0.9rem + 3.3vw, 3.75rem);
+}
+
+.hero__copy .lead {
+  max-width: 44ch;
+  margin-top: var(--space-4);
+  color: var(--ink);
+}
+
+.hero__finder {
   position: relative;
-  z-index: 2;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: var(--space-20);
-  padding-top: calc(var(--header-height) + var(--space-8));
+  margin-top: -76px;
+  padding-bottom: var(--space-6);
 }
 
-.hero__eyebrow {
-  color: var(--gold-500);
-  margin-bottom: var(--space-5);
-  animation: heroFadeUp var(--duration-slower) var(--ease-out-expo) both;
-}
-
-.hero__title {
-  color: var(--silver-100);
-  margin-bottom: var(--space-8);
-  max-width: 18ch;
-  animation: heroFadeUp var(--duration-slower) var(--ease-out-expo) 100ms both;
-}
-.hero__title em {
-  font-style: italic;
-  font-variation-settings: 'opsz' 144, 'SOFT' 60;
-  color: var(--gold-500);
-}
-
-@keyframes heroFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.hero__actions {
-  display: flex;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  animation: heroFadeUp var(--duration-slower) var(--ease-out-expo) 200ms both;
-}
-
-/* ─── Indicators ─── */
-/* A la izquierda, junto al contenido: la esquina inferior-derecha
-   la ocupa el FAB de WhatsApp. */
-.hero__indicators {
-  position: absolute;
-  bottom: var(--space-6);
-  left: var(--gutter);
-  display: flex;
-  align-items: center;
-  z-index: 3;
-}
-.hero__indicator,
-.hero__playpause {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-.hero__indicator-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: rgba(244, 244, 246, 0.3);
-  transition:
-    width var(--duration-base) var(--ease-out-quart),
-    background-color var(--duration-fast) var(--ease-out-quart);
-}
-.hero__indicator:hover .hero__indicator-dot,
-.hero__indicator:focus-visible .hero__indicator-dot {
-  background: var(--silver-300);
-}
-.hero__indicator.is-active .hero__indicator-dot {
-  width: 24px;
-  background: var(--gold-500);
-}
-.hero__playpause {
-  color: var(--silver-300);
-  font-size: 1rem;
-  margin-right: var(--space-1);
-  transition: color var(--duration-fast) var(--ease-out-quart);
-}
-.hero__playpause:hover,
-.hero__playpause:focus-visible {
-  color: var(--silver-100);
-}
-.hero__counter {
-  margin-left: var(--space-4);
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-sm);
-  color: var(--silver-300);
-  letter-spacing: var(--tracking-wide);
-}
-.hero__counter-sep {
-  color: var(--silver-500);
-}
-
-@media (max-width: 640px) {
-  .hero {
-    min-height: 560px;
-  }
-  .hero__content {
-    padding-bottom: var(--space-16);
+@media (min-width: 1681px) {
+  .hero__photo {
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
   }
 }
 
-/* ─── Reduced motion ─── */
-@media (prefers-reduced-motion: reduce) {
-  .hero__slide.is-active {
-    animation: none;
+@media (max-width: 767px) {
+  .hero__stage {
+    display: flex;
+    flex-direction: column-reverse;
+    height: auto;
   }
-  .hero__eyebrow,
-  .hero__title,
-  .hero__actions {
-    animation: none;
+  .hero__stage::before {
+    display: none;
+  }
+  .hero__photo {
+    position: static;
+    height: auto;
+    aspect-ratio: 960 / 593;
+    mask-image: linear-gradient(180deg, transparent, #000 30%);
+  }
+  .hero__copy {
+    padding-top: var(--space-5);
+  }
+  .hero__copy .lead {
+    margin-top: var(--space-3);
+  }
+  .hero__finder {
+    margin-top: -28px;
+    padding-bottom: var(--space-5);
   }
 }

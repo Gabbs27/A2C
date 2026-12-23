@@ -1,0 +1,42 @@
+.included {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-6) clamp(2rem, 6vw, 6rem);
+}
+
+.included__intro {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+.included__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6) var(--space-6);
+}
+
+.included__list dt {
+  font-size: 1.1875rem;
+  font-stretch: 108%;
+  font-weight: 680;
+}
+
+.included__list dd {
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+}
+
+@media (max-width: 899px) {
+  .included {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 559px) {
+  .included__list {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}

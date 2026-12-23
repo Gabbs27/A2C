@@ -1,24 +1,21 @@
-import React from 'react'
+import SEO from '../components/SEO'
 import Hero from '../components/Hero'
-import Welcome from '../components/Welcome'
-import FeaturedVehicles from '../components/FeaturedVehicles'
-import Services from '../components/Services'
-import Features from '../components/Features'
+import Featured from '../components/Featured'
+import SellCar from '../components/SellCar'
+import Included from '../components/Included'
 import Financing from '../components/Financing'
 import Contact from '../components/Contact'
 
-const HomePage = () => {
+export default function HomePage() {
   return (
     <>
+      <SEO url="/" />
       <Hero />
-      <Welcome />
-      <FeaturedVehicles />
-      <Services />
-      <Features />
+      <Featured />
       <Financing />
+      <Included />
+      <SellCar />
       <Contact />
     </>
   )
 }
-
-export default HomePage

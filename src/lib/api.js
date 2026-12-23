@@ -9,6 +9,7 @@ import {
   DEMO_EXCHANGE_RATE,
   getDemoVehicleById,
 } from './demoData'
+import { sortedImages } from './vehicles'
 
 // Un backend que acepta la conexión pero nunca responde (proyecto Supabase
 // saliendo de pausa, o saturado) no rechaza la promesa: sin corte, el catch
@@ -20,11 +21,9 @@ const REQUEST_TIMEOUT_MS = 8000
 const withTimeout = (query) =>
   query.abortSignal(AbortSignal.timeout(REQUEST_TIMEOUT_MS))
 
-const sortImages = (vehicle) => ({
+const withSortedImages = (vehicle) => ({
   ...vehicle,
-  vehicle_images: [...(vehicle.vehicle_images || [])].sort(
-    (a, b) => (a.display_order || 0) - (b.display_order || 0)
-  ),
+  vehicle_images: sortedImages(vehicle),
 })
 
 async function fetchRate() {
@@ -56,7 +55,7 @@ export async function fetchInventory() {
       ])
       if (!vehiclesRes.error) {
         return {
-          vehicles: (vehiclesRes.data || []).map(sortImages),
+          vehicles: (vehiclesRes.data || []).map(withSortedImages),
           exchangeRate: rate,
           demo: false,
         }
@@ -67,38 +66,6 @@ export async function fetchInventory() {
   }
   return {
     vehicles: DEMO_VEHICLES,
-    exchangeRate: DEMO_EXCHANGE_RATE,
-    demo: true,
-  }
-}
-
-export async function fetchFeatured(limit = 5) {
-  if (isSupabaseConfigured) {
-    try {
-      const [vehiclesRes, rate] = await Promise.all([
-        withTimeout(
-          supabase
-            .from('vehicles')
-            .select('*, vehicle_images(*)')
-            .eq('featured', true)
-            .order('created_at', { ascending: false })
-            .limit(limit)
-        ),
-        fetchRate(),
-      ])
-      if (!vehiclesRes.error) {
-        return {
-          vehicles: (vehiclesRes.data || []).map(sortImages),
-          exchangeRate: rate,
-          demo: false,
-        }
-      }
-    } catch {
-      // backend inaccesible: caer a demo
-    }
-  }
-  return {
-    vehicles: DEMO_VEHICLES.filter((v) => v.featured).slice(0, limit),
     exchangeRate: DEMO_EXCHANGE_RATE,
     demo: true,
   }
@@ -126,7 +93,7 @@ export async function fetchVehicleDetail(id) {
       throw new Error(vehicleRes.error.message)
     }
     return {
-      vehicle: vehicleRes.data ? sortImages(vehicleRes.data) : null,
+      vehicle: vehicleRes.data ? withSortedImages(vehicleRes.data) : null,
       exchangeRate: rate,
       demo: false,
       notFound: !vehicleRes.data,
@@ -139,37 +106,6 @@ export async function fetchVehicleDetail(id) {
       demo: true,
       notFound: !vehicle,
     }
-  }
-}
-
-export async function fetchRelated(vehicle, limit = 4) {
-  const fallback = () =>
-    DEMO_VEHICLES.filter(
-      (v) =>
-        v.id !== vehicle.id &&
-        (v.brand === vehicle.brand || v.body_type === vehicle.body_type)
-    ).slice(0, limit)
-
-  if (vehicle.id?.startsWith('demo-') || !isSupabaseConfigured) {
-    return { vehicles: fallback(), demo: true }
-  }
-  try {
-    // PostgREST: comillas dobles evitan que comas/parénts. en los valores
-    // rompan la expresión .or()
-    const quote = (v) => `"${String(v).replace(/"/g, '\\"')}"`
-    const { data, error } = await withTimeout(
-      supabase
-        .from('vehicles')
-        .select('*, vehicle_images(*)')
-        .neq('id', vehicle.id)
-        .or(`brand.eq.${quote(vehicle.brand)},body_type.eq.${quote(vehicle.body_type)}`)
-        .eq('status', 'disponible')
-        .limit(limit)
-    )
-    if (error) throw new Error(error.message)
-    return { vehicles: (data || []).map(sortImages), demo: false }
-  } catch {
-    return { vehicles: fallback(), demo: true }
   }
 }
 
@@ -194,7 +130,7 @@ export async function fetchVehiclesByIds(ids) {
     ])
     if (vehiclesRes.error) throw new Error(vehiclesRes.error.message)
     return {
-      vehicles: (vehiclesRes.data || []).map(sortImages),
+      vehicles: (vehiclesRes.data || []).map(withSortedImages),
       exchangeRate: rate,
       demo: false,
     }

@@ -1,12 +1,11 @@
-// Única fuente de verdad para datos de contacto y marca.
-// Cualquier cambio aquí se refleja en Header, Footer, Contact, detalle,
-// schema.org y botón de WhatsApp.
+// Única fuente de verdad para datos de contacto, marca y financiamiento.
+// Cualquier cambio aquí se refleja en todo el sitio, incluido lo que lee Google.
 
 export const SITE_NAME = 'A2C International'
 export const SITE_TAGLINE = 'Sale and Services'
 
 export const PHONE_E164 = '+18294470259'
-export const PHONE_DISPLAY = '+1 (829) 447-0259'
+export const PHONE_DISPLAY = '(829) 447-0259'
 export const WHATSAPP_NUMBER = '18294470259'
 
 export const EMAIL = 'info@a2cinternational.com'
@@ -17,28 +16,30 @@ export const ADDRESS = {
   postalCode: '11114',
   country: 'DO',
   display: 'Avenida 6, Santo Domingo 11114, República Dominicana',
-  short: 'Santo Domingo, R.D.',
   mapsUrl: 'https://maps.google.com/?q=A2C+International+Santo+Domingo',
+  mapsEmbed:
+    'https://maps.google.com/maps?q=A2C+International+Avenida+6+Santo+Domingo+Republica+Dominicana&z=15&ie=UTF8&output=embed',
 }
 
-// Horario comercial (única versión válida en todo el sitio)
-export const HOURS = [
-  { days: 'Lun – Vie', opens: '9:00 AM', closes: '8:00 PM' },
-  { days: 'Sábado', opens: '9:00 AM', closes: '6:00 PM' },
-  { days: 'Domingo', opens: '11:00 AM', closes: '5:00 PM' },
+// Horario comercial. De aquí salen el horario visible, el aviso de
+// "Abierto ahora" y lo que lee Google. days: 0 = domingo … 6 = sábado.
+export const TIMEZONE = 'America/Santo_Domingo'
+export const SCHEDULE = [
+  { label: 'Lunes a viernes', days: [1, 2, 3, 4, 5], opens: '09:00', closes: '20:00' },
+  { label: 'Sábado', days: [6], opens: '09:00', closes: '18:00' },
+  { label: 'Domingo', days: [0], opens: '11:00', closes: '17:00' },
 ]
 
-export const HOURS_SCHEMA = [
-  {
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    opens: '09:00',
-    closes: '20:00',
-  },
-  { dayOfWeek: 'Saturday', opens: '09:00', closes: '18:00' },
-  { dayOfWeek: 'Sunday', opens: '11:00', closes: '17:00' },
-]
+// Supuestos de las cuotas estimadas que se ven en todo el sitio.
+// Si cambian las condiciones de los bancos, se ajustan solo aquí.
+export const FINANCING = {
+  downPct: 20, // inicial, % del precio
+  annualRate: 12, // tasa anual, %
+  months: 48,
+  terms: [12, 24, 36, 48, 60, 72],
+}
 
-// Redes sociales: null = aún sin perfil público, no se renderiza
+// Redes sociales: null = aún sin perfil público, no se muestra
 export const SOCIAL = {
   instagram: null,
   facebook: null,

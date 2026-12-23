@@ -1,0 +1,66 @@
+.admin {
+  min-height: 100dvh;
+}
+
+.admin__header {
+  background: var(--graphite);
+  color: var(--on-dark);
+}
+
+.admin__header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  min-height: var(--header-h);
+}
+
+.admin__logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.admin__logo img {
+  height: 38px;
+}
+
+.admin__header nav {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.admin__header nav a,
+.admin__header nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin__header nav a:hover,
+.admin__header nav button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ─── Mensajes del panel ─── */
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.notice--error {
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+.notice--ok {
+  background: var(--green-wash);
+  color: var(--green);
+}

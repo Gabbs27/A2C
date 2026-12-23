@@ -1,72 +1,72 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Playwright config para los e2e de A2C.
- * baseURL termina en / para que page.goto('inventario') resuelva bajo /A2C/.
- * (page.goto('/inventario') saltaría el base path — usar rutas relativas.)
+ * E2E de A2C. baseURL termina en / para que page.goto('inventario') resuelva
+ * bajo /A2C/: navegar siempre con rutas relativas.
+ *
+ * Con PW_CHANNEL=chrome se usa el Chrome instalado en vez de los navegadores
+ * de Playwright (el proyecto "mobile" corre entonces en Chrome, no en WebKit).
  */
+const channel = process.env.PW_CHANNEL
+const browser = channel ? { channel, defaultBrowserType: 'chromium' } : {}
+
+// Puertos propios: 5173 suele estar ocupado por el server de otro proyecto
+const PORTS = { demo: 4183, backend: 4184 }
+const url = (port) => `http://localhost:${port}/A2C/`
+
+const server = (port, env) => ({
+  command: `npm run dev -- --port ${port} --strictPort`,
+  url: url(port),
+  reuseExistingServer: !process.env.CI,
+  stdout: 'ignore',
+  stderr: 'pipe',
+  timeout: 60_000,
+  env: { ...process.env, ...env },
+})
+
+const BACKEND_SPECS = /(backend|admin)\.spec\.js/
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 4,
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
-    baseURL: 'http://localhost:5173/A2C/',
+    baseURL: url(PORTS.demo),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
 
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-      testIgnore: /backend-caido\.spec\.js/,
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], ...browser },
+      testIgnore: BACKEND_SPECS,
     },
     {
       name: 'mobile',
-      use: { ...devices['iPhone 13'] },
-      testIgnore: /backend-caido\.spec\.js/,
+      use: { ...devices['iPhone 13'], ...browser },
+      testIgnore: BACKEND_SPECS,
     },
     {
-      // Corre contra el server de :5174, que arranca con credenciales de
-      // Supabase falsas para que isSupabaseConfigured sea true sin depender
-      // de que exista .env.local (en CI no existe).
-      name: 'backend-caido',
-      testMatch: /backend-caido\.spec\.js/,
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: 'http://localhost:5174/A2C/',
-      },
+      // Server con credenciales de Supabase falsas: los tests interceptan
+      // todas las peticiones, el host nunca se contacta.
+      name: 'backend',
+      testMatch: BACKEND_SPECS,
+      use: { ...devices['Desktop Chrome'], ...browser, baseURL: url(PORTS.backend) },
     },
   ],
 
   webServer: [
-    {
-      command: 'npm run dev',
-      url: 'http://localhost:5173/A2C/',
-      reuseExistingServer: !process.env.CI,
-      stdout: 'ignore',
-      stderr: 'pipe',
-      timeout: 60_000,
-    },
-    {
-      command: 'npm run dev -- --port 5174 --strictPort',
-      url: 'http://localhost:5174/A2C/',
-      reuseExistingServer: !process.env.CI,
-      stdout: 'ignore',
-      stderr: 'pipe',
-      timeout: 60_000,
-      // Vite da prioridad a process.env sobre .env.local, así que esto manda
-      // aunque haya credenciales reales en el repo. El host nunca se contacta:
-      // el test intercepta las peticiones REST antes de que salgan.
-      env: {
-        ...process.env,
-        VITE_SUPABASE_URL: 'https://backend-de-prueba.supabase.co',
-        VITE_SUPABASE_ANON_KEY: 'anon-key-de-prueba',
-      },
-    },
+    // Sin credenciales: inventario de demostración
+    server(PORTS.demo, { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' }),
+    // Vite da prioridad a process.env sobre .env.local
+    server(PORTS.backend, {
+      VITE_SUPABASE_URL: 'https://backend-de-prueba.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'anon-key-de-prueba',
+    }),
   ],
 })

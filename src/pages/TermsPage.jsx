@@ -4,16 +4,15 @@ import './LegalPage.css'
 
 export default function TermsPage() {
   return (
-    <div className="legal-page">
+    <div className="page">
       <SEO
         title="Términos y condiciones"
         description={`Condiciones de uso del sitio web de ${SITE_NAME}.`}
         url="/terminos"
       />
-      <div className="container legal-page__inner">
-        <p className="eyebrow legal-page__eyebrow">Legal</p>
-        <h1 className="display-xl legal-page__title">Términos y condiciones.</h1>
-        <p className="legal-page__updated">Última actualización: junio 2026</p>
+      <div className="container legal">
+        <h1>Términos y condiciones</h1>
+        <p className="legal__updated">Última actualización: junio 2026</p>
 
         <section>
           <h2>Uso del sitio</h2>

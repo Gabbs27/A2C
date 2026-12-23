@@ -1,18 +1,22 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { FiArrowLeft, FiImage, FiPlus, FiX } from 'react-icons/fi'
 import { supabase } from '../../lib/supabase'
-import { FiSave, FiX, FiPlus, FiUpload, FiArrowLeft, FiImage, FiLink, FiLoader } from 'react-icons/fi'
+import { choicesFor, normalizeKey } from '../../lib/vehicles'
+import { PageLoading } from '../../components/Layout'
+import SEO from '../../components/SEO'
 import './VehicleFormPage.css'
 
 const COMMON_FEATURES = [
-  'A/C',
-  'Cámara de Reversa',
+  'Aire acondicionado',
+  'Cámara de reversa',
   'Sunroof',
-  'Asientos de Cuero',
+  'Asientos en piel',
   'Bluetooth',
   'Navegación GPS',
-  'Sensores de Estacionamiento',
-  'Cruise Control'
+  'Sensores de parqueo',
+  'Control crucero',
 ]
 
 const MAX_IMAGE_MB = 10
@@ -53,9 +57,68 @@ const initialFormData = {
   instagram_url: ''
 }
 
+/**
+ * Valor guardado -> valor del <select>. Los registros antiguos dicen
+ * "Automática" o "SUV"; sin esto el campo saldría en blanco y al guardar se
+ * perdería el dato.
+ */
+const choiceValue = (field, value) => {
+  const key = normalizeKey(value)
+  return choicesFor(field).some((o) => o.value === key) ? key : initialFormData[field]
+}
+
+function TextField({ label, hint, required, ...input }) {
+  return (
+    <div className="field">
+      <label htmlFor={input.name}>
+        {label}
+        {!required && <span className="field__optional"> (opcional)</span>}
+      </label>
+      <input id={input.name} className="input" type="text" required={required} {...input} />
+      {hint && <p className="field__hint">{hint}</p>}
+    </div>
+  )
+}
+
+function ChoiceField({ label, name, value, onChange }) {
+  return (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <select id={name} name={name} className="select" value={value} onChange={onChange}>
+        {choicesFor(name).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
+  )
+}
+
+function AreaField({ label, name, value, onChange, rows = 3 }) {
+  return (
+    <div className="field form__wide">
+      <label htmlFor={name}>{label}<span className="field__optional"> (opcional)</span></label>
+      <textarea id={name} name={name} className="input" rows={rows} value={value} onChange={onChange} />
+    </div>
+  )
+}
+
+function ImageTile({ src, label, isPrimary, onPrimary, onRemove }) {
+  return (
+    <li className={isPrimary ? 'is-primary' : ''}>
+      <img src={src} alt={label} />
+      <label>
+        <input type="radio" name="primary-image" checked={isPrimary} onChange={onPrimary} />
+        Principal
+      </label>
+      <button type="button" onClick={onRemove} aria-label={`Quitar ${label.toLowerCase()}`}>
+        <FiX aria-hidden="true" />
+      </button>
+    </li>
+  )
+}
+
 const VehicleFormPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const isEditing = Boolean(id)
   const maxYear = new Date().getFullYear() + 1
 
@@ -105,13 +168,13 @@ const VehicleFormPage = () => {
             model: vehicle.model || '',
             year: vehicle.year || new Date().getFullYear(),
             price_usd: vehicle.price_usd || '',
-            condition: vehicle.condition || 'usado',
-            status: vehicle.status || 'disponible',
+            condition: choiceValue('condition', vehicle.condition),
+            status: choiceValue('status', vehicle.status),
             mileage: vehicle.mileage || '',
-            fuel_type: vehicle.fuel_type || 'gasolina',
-            transmission: vehicle.transmission || 'automatica',
+            fuel_type: choiceValue('fuel_type', vehicle.fuel_type),
+            transmission: choiceValue('transmission', vehicle.transmission),
             engine: vehicle.engine || '',
-            body_type: vehicle.body_type || 'sedan',
+            body_type: choiceValue('body_type', vehicle.body_type),
             color: vehicle.color || '',
             interior_color: vehicle.interior_color || '',
             doors: vehicle.doors || 4,
@@ -143,7 +206,7 @@ const VehicleFormPage = () => {
         }
       } catch (err) {
         console.error('Error fetching vehicle:', err)
-        setLoadError('No se pudo cargar el vehículo. Es posible que haya sido eliminado o que el enlace no sea válido.')
+        setLoadError('No pudimos cargar el vehículo. Puede que ya se haya eliminado o que el enlace esté incompleto.')
       } finally {
         setPageLoading(false)
       }
@@ -283,7 +346,7 @@ const VehicleFormPage = () => {
     try {
       new URL(url)
     } catch {
-      setImageUrlError('URL no válida. Ingrese una URL completa (ej: https://ejemplo.com/imagen.jpg)')
+      setImageUrlError('Escribe la dirección completa de la imagen, por ejemplo https://ejemplo.com/foto.jpg.')
       return
     }
 
@@ -327,9 +390,9 @@ const VehicleFormPage = () => {
       console.error('Error importing image from URL:', err)
       if (err instanceof TypeError) {
         // fetch cross-origin bloqueado por CORS en la mayoría de los hosts de imágenes
-        setImageUrlError('No se pudo descargar la imagen: el sitio no permite descargas externas. Guarde la imagen en su dispositivo y súbala como archivo.')
+        setImageUrlError('Ese sitio no permite descargar la imagen. Guárdala en tu dispositivo y súbela como archivo.')
       } else {
-        setImageUrlError(err.message || 'Error al importar la imagen. Verifique la URL e intente de nuevo.')
+        setImageUrlError(err.message || 'No se importó la imagen. Revisa la dirección e inténtalo de nuevo.')
       }
     } finally {
       setImageUrlLoading(false)
@@ -338,21 +401,21 @@ const VehicleFormPage = () => {
 
   // Form validation
   const validateForm = () => {
-    if (!formData.brand.trim()) return 'La marca es requerida.'
-    if (!formData.model.trim()) return 'El modelo es requerido.'
-    if (!formData.year) return 'El año es requerido.'
+    if (!formData.brand.trim()) return 'Escribe la marca.'
+    if (!formData.model.trim()) return 'Escribe el modelo.'
+    if (!formData.year) return 'Escribe el año.'
     const year = parseInt(formData.year, 10)
     if (Number.isNaN(year) || year < 1990 || year > maxYear) {
       return `El año debe estar entre 1990 y ${maxYear}.`
     }
-    if (!formData.price_usd) return 'El precio es requerido.'
+    if (!formData.price_usd) return 'Escribe el precio en dólares.'
     const instagramUrl = formData.instagram_url.trim()
     if (instagramUrl) {
       try {
         const parsed = new URL(instagramUrl)
         if (parsed.protocol !== 'https:') throw new Error()
       } catch {
-        return 'El enlace de Instagram debe ser una URL válida que comience con https://.'
+        return 'El enlace de Instagram debe empezar con https://.'
       }
     }
     return null
@@ -535,14 +598,15 @@ const VehicleFormPage = () => {
         const primaryIdx = merged.findIndex((img) => img.is_primary)
         setPrimaryType('existing')
         setPrimaryImageIndex(primaryIdx)
-        setError(`${failedIndices.length} de ${totalToUpload} imágenes no se pudieron subir. Verifique su conexión e intente guardar de nuevo.`)
+        setError(`${failedIndices.length} de ${totalToUpload} imágenes no se pudieron subir. Revisa tu conexión y vuelve a guardar.`)
         return
       }
 
+      queryClient.invalidateQueries()
       navigate('/admin')
     } catch (err) {
       console.error('Error saving vehicle:', err)
-      setError('Error al guardar el vehículo. Por favor intente de nuevo.')
+      setError('No se guardó el vehículo. Revisa tu conexión e inténtalo de nuevo.')
     } finally {
       setSubmitting(false)
       setUploadProgress(null)
@@ -560,515 +624,198 @@ const VehicleFormPage = () => {
     }
   }, [])
 
-  if (pageLoading) {
-    return (
-      <div className="vehicle-form-page">
-        <div className="vehicle-form-container">
-          <div className="form-loading">
-            <div className="spinner" />
-            <p>Cargando vehículo...</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const title = isEditing ? 'Editar vehículo' : 'Nuevo vehículo'
+  const field = (name) => ({ name, value: formData[name], onChange: handleChange })
+  const back = (
+    <Link to="/admin" className="text-link">
+      <FiArrowLeft aria-hidden="true" />
+      Inventario
+    </Link>
+  )
+
+  if (pageLoading) return <PageLoading label="Cargando vehículo…" />
 
   if (loadError) {
     return (
-      <div className="vehicle-form-page">
-        <div className="vehicle-form-container">
-          <div className="vehicle-form-header">
-            <h1>Editar Vehículo</h1>
-          </div>
-          <div className="form-load-error">
-            <div className="form-error" role="alert">{loadError}</div>
-            <Link to="/admin" className="back-btn">
-              <FiArrowLeft />
-              Volver al Panel
-            </Link>
-          </div>
-        </div>
+      <div className="page container form">
+        <SEO title={title} noIndex />
+        {back}
+        <h1>{title}</h1>
+        <p className="notice notice--error" role="alert">{loadError}</p>
       </div>
     )
   }
 
   return (
-    <div className="vehicle-form-page">
-      <div className="vehicle-form-container">
-        {/* Header */}
-        <div className="vehicle-form-header">
-          <h1>{isEditing ? 'Editar Vehículo' : 'Nuevo Vehículo'}</h1>
-          <Link to="/admin" className="back-btn">
-            <FiArrowLeft />
-            Volver al Panel
-          </Link>
-        </div>
+    <div className="page container form">
+      <SEO title={title} noIndex />
+      {back}
+      <h1>{title}</h1>
 
-        <form className="vehicle-form" onSubmit={handleSubmit}>
-          {/* Información básica */}
-          <div className="form-section">
-            <h2>Información Básica</h2>
-            <div className="form-grid">
-              <div className="form-group">
-                <label htmlFor="brand">Marca <span className="required">*</span></label>
-                <input
-                  id="brand"
-                  type="text"
-                  name="brand"
-                  value={formData.brand}
-                  onChange={handleChange}
-                  placeholder="Ej: Toyota"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="model">Modelo <span className="required">*</span></label>
-                <input
-                  id="model"
-                  type="text"
-                  name="model"
-                  value={formData.model}
-                  onChange={handleChange}
-                  placeholder="Ej: Camry"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="year">Año <span className="required">*</span></label>
-                <input
-                  id="year"
-                  type="number"
-                  name="year"
-                  value={formData.year}
-                  onChange={handleChange}
-                  min="1990"
-                  max={maxYear}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="price_usd">Precio (USD) <span className="required">*</span></label>
-                <input
-                  id="price_usd"
-                  type="number"
-                  name="price_usd"
-                  value={formData.price_usd}
-                  onChange={handleChange}
-                  placeholder="Ej: 35000"
-                  min="0"
-                  step="1"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="condition">Condición</label>
-                <select id="condition" name="condition" value={formData.condition} onChange={handleChange}>
-                  <option value="nuevo">Nuevo</option>
-                  <option value="usado">Usado</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="status">Estado</label>
-                <select id="status" name="status" value={formData.status} onChange={handleChange}>
-                  <option value="disponible">Disponible</option>
-                  <option value="vendido">Vendido</option>
-                  <option value="reservado">Reservado</option>
-                </select>
-              </div>
+      <form onSubmit={handleSubmit}>
+        <fieldset>
+          <legend>Datos principales</legend>
+          <TextField label="Marca" placeholder="Toyota" required {...field('brand')} />
+          <TextField label="Modelo" placeholder="Corolla LE" required {...field('model')} />
+          <TextField label="Año" type="number" inputMode="numeric" min="1990" max={maxYear} required {...field('year')} />
+          <TextField label="Precio (US$)" type="number" inputMode="numeric" min="1" step="1" required {...field('price_usd')} />
+          <ChoiceField label="Condición" {...field('condition')} />
+          <ChoiceField label="Estado" {...field('status')} />
+          <label className="form__check form__wide">
+            <input type="checkbox" name="featured" checked={formData.featured} onChange={handleChange} />
+            Mostrar en la portada
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Fotos</legend>
+          <div className="form__wide form__images">
+            <div className="form__drop">
+              <FiImage aria-hidden="true" />
+              <p><strong>Elige las fotos</strong> o arrástralas aquí</p>
+              <p className="field__hint">Hasta {MAX_IMAGE_MB} MB cada una. Horizontales se ven mejor.</p>
+              <input type="file" accept="image/*" multiple onChange={handleImageSelect} aria-label="Elegir fotos" />
             </div>
-          </div>
+            {imagesError && <p className="notice notice--error" role="alert">{imagesError}</p>}
 
-          {/* Especificaciones */}
-          <div className="form-section">
-            <h2>Especificaciones</h2>
-            <div className="form-grid-3">
-              <div className="form-group">
-                <label htmlFor="mileage">Kilometraje</label>
-                <input
-                  id="mileage"
-                  type="number"
-                  name="mileage"
-                  value={formData.mileage}
-                  onChange={handleChange}
-                  placeholder="Ej: 45000"
-                  min="0"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="fuel_type">Combustible</label>
-                <select id="fuel_type" name="fuel_type" value={formData.fuel_type} onChange={handleChange}>
-                  <option value="gasolina">Gasolina</option>
-                  <option value="diesel">Diésel</option>
-                  <option value="electrico">Eléctrico</option>
-                  <option value="hibrido">Híbrido</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="transmission">Transmisión</label>
-                <select id="transmission" name="transmission" value={formData.transmission} onChange={handleChange}>
-                  <option value="automatica">Automática</option>
-                  <option value="manual">Manual</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="engine">Motor</label>
-                <input
-                  id="engine"
-                  type="text"
-                  name="engine"
-                  value={formData.engine}
-                  onChange={handleChange}
-                  placeholder="3.5L V6"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="body_type">Tipo de Carrocería</label>
-                <select id="body_type" name="body_type" value={formData.body_type} onChange={handleChange}>
-                  <option value="sedan">Sedán</option>
-                  <option value="suv">SUV</option>
-                  <option value="pickup">Pickup</option>
-                  <option value="coupe">Coupé</option>
-                  <option value="convertible">Convertible</option>
-                  <option value="van">Van</option>
-                  <option value="truck">Camión</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="color">Color</label>
-                <input
-                  id="color"
-                  type="text"
-                  name="color"
-                  value={formData.color}
-                  onChange={handleChange}
-                  placeholder="Ej: Negro"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="interior_color">Color Interior</label>
-                <input
-                  id="interior_color"
-                  type="text"
-                  name="interior_color"
-                  value={formData.interior_color}
-                  onChange={handleChange}
-                  placeholder="Ej: Beige"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="doors">Puertas</label>
-                <input
-                  id="doors"
-                  type="number"
-                  name="doors"
-                  value={formData.doors}
-                  onChange={handleChange}
-                  min="2"
-                  max="6"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Descripción */}
-          <div className="form-section">
-            <h2>Descripción</h2>
-            <div className="form-grid">
-              <div className="form-group full-width">
-                <label htmlFor="description">Descripción</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder="Descripción detallada del vehículo..."
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label htmlFor="feature-input">Características</label>
-                <div className="features-input-row">
-                  <input
-                    id="feature-input"
-                    type="text"
-                    value={featureInput}
-                    onChange={(e) => setFeatureInput(e.target.value)}
-                    onKeyDown={handleFeatureKeyDown}
-                    placeholder="Agregar característica..."
+            {(existingImages.length > 0 || newImagePreviews.length > 0) && (
+              <ul className="form__tiles">
+                {existingImages.map((img, index) => (
+                  <ImageTile
+                    key={img.id}
+                    src={img.image_url}
+                    label={`Foto ${index + 1}`}
+                    isPrimary={primaryType === 'existing' && primaryImageIndex === index}
+                    onPrimary={() => handleSetPrimary('existing', index)}
+                    onRemove={() => handleRemoveExistingImage(index)}
                   />
-                  <button type="button" className="features-add-btn" onClick={handleAddFeature}>
-                    <FiPlus />
-                    Agregar
-                  </button>
-                </div>
-
-                {formData.features.length > 0 && (
-                  <div className="features-tags">
-                    {formData.features.map((feature) => (
-                      <span key={feature} className="feature-tag">
-                        {feature}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFeature(feature)}
-                          aria-label={`Quitar ${feature}`}
-                        >
-                          <FiX />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="common-features">
-                  <div className="common-features-label">Características comunes:</div>
-                  <div className="common-features-list">
-                    {COMMON_FEATURES.filter((f) => !formData.features.includes(f)).map((feature) => (
-                      <button
-                        key={feature}
-                        type="button"
-                        className="common-feature-btn"
-                        onClick={() => handleAddCommonFeature(feature)}
-                      >
-                        + {feature}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="form-group full-width">
-                <label htmlFor="vehicle_history">Historial del Vehículo</label>
-                <textarea
-                  id="vehicle_history"
-                  name="vehicle_history"
-                  value={formData.vehicle_history}
-                  onChange={handleChange}
-                  rows={3}
-                  placeholder="Historial de propietarios, accidentes, etc."
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label htmlFor="inspection_notes">Notas de Inspección</label>
-                <textarea
-                  id="inspection_notes"
-                  name="inspection_notes"
-                  value={formData.inspection_notes}
-                  onChange={handleChange}
-                  rows={3}
-                  placeholder="Notas de la inspección del vehículo..."
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Configuración */}
-          <div className="form-section">
-            <h2>Configuración</h2>
-            <div className="form-grid">
-              <div className="form-group full-width">
-                <div className="checkbox-group">
-                  <input
-                    type="checkbox"
-                    id="featured"
-                    name="featured"
-                    checked={formData.featured}
-                    onChange={handleChange}
+                ))}
+                {newImagePreviews.map((previewUrl, index) => (
+                  <ImageTile
+                    key={previewUrl}
+                    src={previewUrl}
+                    label={`Foto nueva ${index + 1}`}
+                    isPrimary={primaryType === 'new' && primaryImageIndex === index}
+                    onPrimary={() => handleSetPrimary('new', index)}
+                    onRemove={() => handleRemoveNewImage(index)}
                   />
-                  <label htmlFor="featured">Mostrar en página principal</label>
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="vin">VIN</label>
-                <input
-                  id="vin"
-                  type="text"
-                  name="vin"
-                  value={formData.vin}
-                  onChange={handleChange}
-                  placeholder="Número de identificación"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="location">Ubicación</label>
-                <input
-                  id="location"
-                  type="text"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  placeholder="Santo Domingo, RD"
-                />
-              </div>
-              <div className="form-group full-width">
-                <label htmlFor="instagram_url">Instagram URL</label>
-                <input
-                  id="instagram_url"
-                  type="url"
-                  name="instagram_url"
-                  value={formData.instagram_url}
-                  onChange={handleChange}
-                  placeholder="https://instagram.com/p/..."
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Imágenes */}
-          <div className="form-section">
-            <h2>Imágenes</h2>
-            <div className="image-upload-area">
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageSelect}
-                aria-label="Seleccionar imágenes"
-              />
-              <div className="image-upload-icon">
-                <FiImage />
-              </div>
-              <div className="image-upload-text">
-                <span>Haga clic para seleccionar</span> o arrastre las imágenes aquí
-              </div>
-            </div>
-            {imagesError && (
-              <div className="image-upload-error" role="alert">{imagesError}</div>
+                ))}
+              </ul>
             )}
 
-            {/* Import from URL */}
-            <div className="image-url-import">
-              <label className="image-url-label" htmlFor="image-url-input">
-                <FiLink />
-                Importar imagen desde URL
-              </label>
-              <div className="image-url-input-row">
+            <div className="field">
+              <label htmlFor="image-url">Importar una foto desde un enlace</label>
+              <div className="form__inline">
                 <input
-                  id="image-url-input"
+                  id="image-url"
+                  className="input"
                   type="url"
                   value={imageUrl}
-                  onChange={(e) => { setImageUrl(e.target.value); setImageUrlError('') }}
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                  className="image-url-input"
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleImportFromUrl() } }}
+                  placeholder="https://ejemplo.com/foto.jpg"
+                  onChange={(e) => {
+                    setImageUrl(e.target.value)
+                    setImageUrlError('')
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return
+                    e.preventDefault()
+                    handleImportFromUrl()
+                  }}
                 />
                 <button
                   type="button"
-                  className="image-url-btn"
+                  className="btn btn--outline"
                   onClick={handleImportFromUrl}
                   disabled={imageUrlLoading || submitting || !imageUrl.trim()}
                 >
-                  {imageUrlLoading ? (
-                    <>
-                      <FiLoader className="spin-icon" />
-                      Importando...
-                    </>
-                  ) : (
-                    <>
-                      <FiUpload />
-                      Importar
-                    </>
-                  )}
+                  {imageUrlLoading ? 'Importando…' : 'Importar'}
                 </button>
               </div>
-              {imageUrlError && (
-                <div className="image-url-error" role="alert">{imageUrlError}</div>
-              )}
+              {imageUrlError && <p className="field__error" role="alert">{imageUrlError}</p>}
             </div>
+          </div>
+        </fieldset>
 
-            {(existingImages.length > 0 || newImagePreviews.length > 0) && (
-              <div className="image-previews">
-                {/* Existing images */}
-                {existingImages.map((img, index) => (
-                  <div
-                    key={`existing-${img.id}`}
-                    className={`image-preview-item ${primaryType === 'existing' && primaryImageIndex === index ? 'primary' : ''}`}
-                  >
-                    <img src={img.image_url} alt={`Imagen ${index + 1}`} />
-                    <div className="image-preview-overlay">
-                      <label className="image-primary-radio">
-                        <input
-                          type="radio"
-                          name="primary-image"
-                          checked={primaryType === 'existing' && primaryImageIndex === index}
-                          onChange={() => handleSetPrimary('existing', index)}
-                        />
-                        Principal
-                      </label>
-                      <button
-                        type="button"
-                        className="image-remove-btn"
-                        onClick={() => handleRemoveExistingImage(index)}
-                        aria-label={`Eliminar imagen ${index + 1}`}
-                      >
-                        <FiX />
-                      </button>
-                    </div>
-                    {primaryType === 'existing' && primaryImageIndex === index && (
-                      <div className="primary-label">Principal</div>
-                    )}
-                  </div>
-                ))}
+        <fieldset>
+          <legend>Especificaciones</legend>
+          <ChoiceField label="Tipo" {...field('body_type')} />
+          <TextField label="Kilometraje" type="number" inputMode="numeric" min="0" {...field('mileage')} />
+          <ChoiceField label="Combustible" {...field('fuel_type')} />
+          <ChoiceField label="Transmisión" {...field('transmission')} />
+          <TextField label="Motor" placeholder="3.5L V6" {...field('engine')} />
+          <TextField label="Puertas" type="number" inputMode="numeric" min="2" max="6" required {...field('doors')} />
+          <TextField label="Color exterior" {...field('color')} />
+          <TextField label="Color interior" {...field('interior_color')} />
+          <TextField label="VIN" {...field('vin')} />
+          <TextField label="Ubicación" {...field('location')} />
+        </fieldset>
 
-                {/* New image previews */}
-                {newImagePreviews.map((previewUrl, index) => (
-                  <div
-                    key={`new-${index}`}
-                    className={`image-preview-item ${primaryType === 'new' && primaryImageIndex === index ? 'primary' : ''}`}
-                  >
-                    <img src={previewUrl} alt={`Nueva imagen ${index + 1}`} />
-                    <div className="image-preview-overlay">
-                      <label className="image-primary-radio">
-                        <input
-                          type="radio"
-                          name="primary-image"
-                          checked={primaryType === 'new' && primaryImageIndex === index}
-                          onChange={() => handleSetPrimary('new', index)}
-                        />
-                        Principal
-                      </label>
-                      <button
-                        type="button"
-                        className="image-remove-btn"
-                        onClick={() => handleRemoveNewImage(index)}
-                        aria-label={`Eliminar nueva imagen ${index + 1}`}
-                      >
-                        <FiX />
-                      </button>
-                    </div>
-                    {primaryType === 'new' && primaryImageIndex === index && (
-                      <div className="primary-label">Principal</div>
-                    )}
-                  </div>
+        <fieldset>
+          <legend>Descripción y equipamiento</legend>
+          <AreaField label="Descripción" rows={4} {...field('description')} />
+          <div className="field form__wide">
+            <label htmlFor="feature-input">Equipamiento<span className="field__optional"> (opcional)</span></label>
+            <div className="form__inline">
+              <input
+                id="feature-input"
+                className="input"
+                type="text"
+                value={featureInput}
+                onChange={(e) => setFeatureInput(e.target.value)}
+                onKeyDown={handleFeatureKeyDown}
+              />
+              <button type="button" className="btn btn--outline" onClick={handleAddFeature}>Agregar</button>
+            </div>
+            {formData.features.length > 0 && (
+              <ul className="form__tags" aria-label="Equipamiento agregado">
+                {formData.features.map((feature) => (
+                  <li key={feature}>
+                    <button type="button" className="is-added" onClick={() => handleRemoveFeature(feature)}>
+                      {feature}
+                      <FiX aria-hidden="true" />
+                      <span className="sr-only"> (quitar)</span>
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
+            <ul className="form__tags" aria-label="Sugerencias de equipamiento">
+              {COMMON_FEATURES.filter((f) => !formData.features.includes(f)).map((feature) => (
+                <li key={feature}>
+                  <button type="button" onClick={() => handleAddCommonFeature(feature)}>
+                    <FiPlus aria-hidden="true" />
+                    {feature}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {/* Error */}
-          {error && <div className="form-error" role="alert">{error}</div>}
-
-          {/* Submit */}
-          <div className="form-submit-section">
-            <button type="submit" className="submit-btn" disabled={submitting}>
-              {submitting ? (
-                uploadProgress
-                  ? `Subiendo imagen ${uploadProgress.current} de ${uploadProgress.total}...`
-                  : 'Guardando...'
-              ) : (
-                <>
-                  <FiSave />
-                  {isEditing ? 'Actualizar Vehículo' : 'Guardar Vehículo'}
-                </>
-              )}
-            </button>
-            <Link to="/admin" className="cancel-btn">
-              Cancelar
-            </Link>
+          <AreaField label="Historial del vehículo" {...field('vehicle_history')} />
+          <AreaField label="Notas de inspección" {...field('inspection_notes')} />
+          <div className="form__wide">
+            <TextField
+              label="Publicación en Instagram"
+              type="url"
+              placeholder="https://instagram.com/p/…"
+              {...field('instagram_url')}
+            />
           </div>
-        </form>
-      </div>
+        </fieldset>
+
+        <div className="form__foot">
+          {error && <p className="notice notice--error" role="alert">{error}</p>}
+          <button type="submit" className="btn btn--primary" disabled={submitting}>
+            {uploadProgress
+              ? `Subiendo foto ${uploadProgress.current} de ${uploadProgress.total}…`
+              : submitting
+                ? 'Guardando…'
+                : isEditing
+                  ? 'Guardar cambios'
+                  : 'Publicar vehículo'}
+          </button>
+          <Link to="/admin" className="btn btn--outline">Cancelar</Link>
+        </div>
+      </form>
     </div>
   )
 }

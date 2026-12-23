@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Unit tests
+        run: npm test
       - name: Build (base /A2C/ — GitHub Pages)
         run: npm run build
       - name: Build (base / — para auditar con Lighthouse)

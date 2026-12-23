@@ -1,0 +1,19 @@
+.filters {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.filters__range {
+  border: 0;
+  min-width: 0;
+}
+
+.filters__range legend {
+  margin-bottom: 0.375rem;
+}
+
+.filters__range div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}

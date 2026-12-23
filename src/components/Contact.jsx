@@ -1,111 +1,58 @@
-import { FiPhone, FiMail, FiMapPin, FiClock } from 'react-icons/fi'
+import { useEffect, useState } from 'react'
 import {
-  ADDRESS,
-  EMAIL,
-  HOURS,
-  PHONE_DISPLAY,
-  PHONE_E164,
+  ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_E164, SCHEDULE, SITE_NAME,
 } from '../lib/siteConfig'
+import { formatHour, openStatus } from '../lib/hours'
+import ExternalLink, { WhatsAppLink } from './ExternalLink'
 import './Contact.css'
 
-const CONTACT_ITEMS = [
-  {
-    icon: FiMapPin,
-    label: 'Ubicación',
-    lines: [
-      ADDRESS.street,
-      `${ADDRESS.locality} ${ADDRESS.postalCode}`,
-      'República Dominicana',
-    ],
-    link: {
-      href: ADDRESS.mapsUrl,
-      label: 'Ver en Google Maps',
-      external: true,
-    },
-  },
-  {
-    icon: FiPhone,
-    label: 'Teléfono',
-    lines: [`Ventas: ${PHONE_DISPLAY}`],
-    link: { href: `tel:${PHONE_E164}`, label: 'Llamar ahora' },
-  },
-  {
-    icon: FiClock,
-    label: 'Horario',
-    lines: HOURS.map((h) => `${h.days}: ${h.opens} – ${h.closes}`),
-  },
-  {
-    icon: FiMail,
-    label: 'Email',
-    lines: [EMAIL],
-    link: { href: `mailto:${EMAIL}`, label: 'Enviar email' },
-  },
-]
-
 export default function Contact() {
+  const [status, setStatus] = useState(() => openStatus())
+
+  useEffect(() => {
+    const timer = setInterval(() => setStatus(openStatus()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+
   return (
-    <section
-      className="contact-section"
-      id="contacto"
-      aria-labelledby="contact-title"
-    >
-      <div className="container">
-        <header className="contact-section__header">
-          <span className="contact-section__number" aria-hidden="true">05</span>
-          <div>
-            <p className="eyebrow">Contacto</p>
-            <h2 id="contact-title" className="display-xl contact-section__title">
-              Visítanos o escríbenos.
-            </h2>
-          </div>
-        </header>
+    <section className="section" id="contacto" aria-labelledby="contact-title">
+      <div className="container contact">
+        <div className="contact__info">
+          <h2 id="contact-title">Ven a verlos o escríbenos</h2>
+          <p className={`contact__status${status.open ? ' is-open' : ''}`}>{status.text}</p>
 
-        <div className="contact-section__grid">
-          <ul className="contact-section__list">
-            {CONTACT_ITEMS.map((item) => {
-              const Icon = item.icon
-              return (
-                <li key={item.label} className="contact-section__item">
-                  <div className="contact-section__icon">
-                    <Icon aria-hidden="true" />
-                  </div>
-                  <div className="contact-section__body">
-                    <p className="eyebrow contact-section__label">{item.label}</p>
-                    {item.lines.map((line, i) => (
-                      <p key={i} className="contact-section__line">
-                        {line}
-                      </p>
-                    ))}
-                    {item.link && (
-                      <a
-                        className="contact-section__link"
-                        href={item.link.href}
-                        {...(item.link.external
-                          ? { target: '_blank', rel: 'noopener noreferrer' }
-                          : {})}
-                      >
-                        {item.link.label}
-                      </a>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          <address className="contact__address">
+            {ADDRESS.street}, {ADDRESS.locality} {ADDRESS.postalCode}
+            <br />
+            República Dominicana
+            <br />
+            <ExternalLink href={ADDRESS.mapsUrl} className="text-link">Cómo llegar</ExternalLink>
+          </address>
 
-          <div className="contact-section__map">
-            <iframe
-              src="https://maps.google.com/maps?q=A2C+International+Avenida+6+Santo+Domingo+Republica+Dominicana&t=&z=15&ie=UTF8&iwloc=&output=embed"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="A2C International - Santo Domingo, República Dominicana"
-            />
+          <dl className="contact__hours tabular">
+            {SCHEDULE.map((slot) => (
+              <div key={slot.label}>
+                <dt>{slot.label}</dt>
+                <dd>{formatHour(slot.opens)} a {formatHour(slot.closes)}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="contact__actions">
+            <WhatsAppLink message="Hola, quiero visitar el concesionario.">WhatsApp</WhatsAppLink>
+            <a href={`tel:${PHONE_E164}`} className="btn btn--outline tabular">{PHONE_DISPLAY}</a>
           </div>
+          <a href={`mailto:${EMAIL}`} className="text-link">{EMAIL}</a>
         </div>
+
+        <iframe
+          className="contact__map"
+          src={ADDRESS.mapsEmbed}
+          title={`Mapa: ${SITE_NAME}, ${ADDRESS.locality}`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
       </div>
     </section>
   )

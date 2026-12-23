@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import SEO from '../../components/SEO'
 import './LoginPage.css'
 
 // Mensajes de Supabase llegan en inglés; el panel es en español
 const ERROR_TRANSLATIONS = {
-  'Invalid login credentials': 'Credenciales incorrectas. Verifica tu correo y contraseña.',
+  'Invalid login credentials': 'El correo o la contraseña no coinciden. Revísalos e inténtalo de nuevo.',
   'Email not confirmed': 'Tu correo aún no está confirmado. Revisa tu bandeja de entrada.',
   'Too many requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
   'Network request failed': 'No pudimos conectar con el servidor. Revisa tu conexión.',
@@ -54,65 +54,43 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <SEO title="Administración" noIndex />
-      <div className="login-card">
-        <div className="login-logo">
-          <img
-            src={`${import.meta.env.BASE_URL}logo-dark.png`}
-            alt="A2C International"
-            height="48"
+    <div className="login">
+      <SEO title="Panel de administración" noIndex />
+      <div>
+        <h1>Entrar al panel</h1>
+        <p className="lead">Solo para el equipo de A2C.</p>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="email">Correo electrónico</label>
+          <input
+            id="email"
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="username"
           />
         </div>
-        <h1 className="login-title">Iniciar sesión</h1>
-        <p className="login-subtitle">Panel de administración</p>
-
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label htmlFor="email">Correo electrónico</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="admin@a2cinternational.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
-          </div>
-
-          <div className="login-field">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Ingrese su contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </div>
-
-          {error && (
-            <div className="login-error" role="alert">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="login-submit"
-            disabled={isSubmitting || !email || !password}
-          >
-            {isSubmitting ? 'Ingresando...' : 'Iniciar sesión'}
-          </button>
-        </form>
-
-        <Link to="/" className="login-back">
-          ← Volver al inicio
-        </Link>
-      </div>
+        <div className="field">
+          <label htmlFor="password">Contraseña</label>
+          <input
+            id="password"
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="current-password"
+          />
+        </div>
+        {error && <p className="notice notice--error" role="alert">{error}</p>}
+        <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
+          {isSubmitting ? 'Entrando…' : 'Entrar'}
+        </button>
+      </form>
     </div>
   )
 }

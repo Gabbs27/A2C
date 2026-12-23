@@ -1,21 +1,28 @@
-import React from 'react'
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
-import WhatsAppButton from './WhatsAppButton'
+import MobileBar from './MobileBar'
 
-const Layout = () => {
+export const PageLoading = ({ label = 'Cargando…' }) => (
+  <div className="loading" role="status">
+    <div className="spinner" />
+    <p>{label}</p>
+  </div>
+)
+
+export default function Layout() {
   return (
-    <div className="App">
+    <>
       <a href="#main-content" className="skip-nav">Saltar al contenido</a>
       <Header />
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
-      <WhatsAppButton />
-    </div>
+      <MobileBar />
+    </>
   )
 }
-
-export default Layout

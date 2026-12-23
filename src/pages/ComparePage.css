@@ -1,356 +1,195 @@
-.compare-page {
-  padding-top: calc(var(--header-height) + var(--space-8));
-  padding-bottom: var(--section-padding-y);
-  background: var(--ink-950);
-  min-height: 100vh;
-  color: var(--silver-100);
+.compare {
+  padding-top: var(--space-3);
 }
 
-/* ─── Header ─── */
-.compare-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-  padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--ink-700);
+.compare__go {
+  margin-top: var(--space-4);
 }
-.compare-back {
+
+.compare__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.compare__head h1 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.compare__toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  color: var(--silver-300);
-  border: 1px solid var(--ink-700);
-  border-radius: var(--radius-sm);
-  transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart);
-}
-.compare-back:hover,
-.compare-back:focus-visible {
-  border-color: var(--gold-500);
-  color: var(--gold-400);
-}
-.compare-title {
-  font-family: var(--font-display);
-  font-size: var(--text-display-lg);
-  font-weight: 500;
-  line-height: var(--leading-snug);
-  color: var(--silver-100);
-  font-variation-settings: 'opsz' 72, 'SOFT' 30;
-}
-
-/* ─── Loading ─── */
-.compare-loading {
-  min-height: 50vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
-  color: var(--silver-300);
-  text-align: center;
-}
-
-/* ─── Empty / error states ─── */
-.compare-empty,
-.compare-error {
-  text-align: center;
-  padding: var(--space-20) 0;
-  color: var(--silver-300);
-}
-.compare-empty h2,
-.compare-error h2 {
-  font-family: var(--font-display);
-  font-size: var(--text-display-lg);
-  font-weight: 500;
-  color: var(--silver-100);
-  margin-bottom: var(--space-3);
-  font-variation-settings: 'opsz' 72, 'SOFT' 30;
-}
-.compare-empty p,
-.compare-error p {
-  max-width: 48ch;
-  margin-inline: auto;
-}
-.compare-empty__link,
-.compare-error__retry {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  margin-top: var(--space-5);
-  padding: var(--space-3) var(--space-6);
-  background: transparent;
-  border: 1px solid var(--gold-500);
-  border-radius: var(--radius-sm);
-  color: var(--gold-500);
-  font-family: var(--font-ui);
-  font-size: var(--text-ui);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
   cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart);
-}
-.compare-empty__link:hover,
-.compare-empty__link:focus-visible,
-.compare-error__retry:hover,
-.compare-error__retry:focus-visible {
-  background: var(--gold-500);
-  color: var(--ink-950);
 }
 
-/* ─── Aviso de resultados parciales ─── */
-.compare-partial-note {
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-sm);
-  letter-spacing: var(--tracking-wide);
-  color: var(--silver-500);
-  margin-bottom: var(--space-4);
+.compare__toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
 }
 
-/* ─── Tabla comparativa ─── */
-.compare-table-wrapper {
-  overflow-x: auto;
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  -webkit-overflow-scrolling: touch;
-}
-.compare-table {
+.compare__table {
   width: 100%;
-  /* separate (no collapse): los bordes deben viajar con la celda sticky */
-  border-collapse: separate;
-  border-spacing: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
-.compare-table th,
-.compare-table td {
-  padding: var(--space-4) var(--space-5);
+
+.compare__table th,
+.compare__table td {
+  padding: 0.8125rem var(--space-3);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--ink-700);
-}
-.compare-table th {
-  font-weight: inherit;
-}
-.compare-table thead th {
-  vertical-align: bottom;
-  border-bottom-color: var(--ink-600);
-}
-.compare-table tfoot td {
-  border-bottom: none;
 }
 
-/* Primera columna fija durante el scroll horizontal */
-.compare-table__label-cell,
-.compare-table__label {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--ink-950);
-  border-right: 1px solid var(--ink-800);
-  min-width: 140px;
-  max-width: 220px;
-}
-.compare-table__label {
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-  color: var(--silver-500);
+.compare__table thead th {
+  padding-bottom: var(--space-4);
 }
 
-/* Cabecera de sección (Especificaciones / Características) */
-.compare-table__section-header td {
-  padding-top: var(--space-8);
-  padding-bottom: var(--space-2);
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-  color: var(--gold-500);
-  border-bottom-color: var(--ink-600);
+.compare__corner {
+  width: 200px;
 }
 
-/* Filas con valores distintos entre vehículos */
-.compare-table__row--differs td {
-  background: var(--gold-50-alpha);
-}
-.compare-table__row--differs .compare-table__label {
-  /* opaco: la celda sticky no puede ser translúcida sobre contenido en scroll */
-  background: color-mix(in srgb, var(--gold-500) 8%, var(--ink-950));
-  box-shadow: inset 2px 0 0 var(--gold-600);
-  color: var(--silver-300);
+.compare__table tbody th {
+  padding-left: 0;
+  color: var(--ink-2);
+  font-weight: 500;
 }
 
-/* ─── Cabecera por vehículo ─── */
-.compare-table__vehicle-header {
-  min-width: 220px;
+.compare__table tbody tr {
+  border-top: 1px solid var(--line);
 }
-.compare-vehicle-card {
+
+.compare__table .is-different {
+  font-weight: 700;
+}
+
+.compare__photo {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.compare-vehicle-card__remove {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10, 10, 11, 0.7);
-  border: 1px solid var(--ink-600);
-  border-radius: var(--radius-sm);
-  color: var(--silver-300);
-  transition:
-    border-color var(--duration-fast) var(--ease-out-quart),
-    color var(--duration-fast) var(--ease-out-quart);
-}
-.compare-vehicle-card__remove:hover,
-.compare-vehicle-card__remove:focus-visible {
-  border-color: var(--gold-500);
-  color: var(--gold-400);
-}
-.compare-vehicle-card__image {
-  aspect-ratio: 4 / 3;
-  background: var(--ink-900);
-  border: 1px solid var(--ink-700);
-  border-radius: var(--radius-sm);
+  aspect-ratio: 3 / 2;
   overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--silver);
 }
-.compare-vehicle-card__image img {
+
+.compare__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.compare-vehicle-card__placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  color: var(--silver-700);
-}
-.compare-vehicle-card__title {
-  font-family: var(--font-display);
-  font-size: var(--text-h3);
-  font-weight: 500;
-  line-height: var(--leading-snug);
-  color: var(--silver-100);
-  margin-top: var(--space-2);
-  font-variation-settings: 'opsz' 32, 'SOFT' 30;
-}
-.compare-vehicle-card__year {
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-  color: var(--silver-500);
-}
-.compare-vehicle-card__price {
-  font-family: var(--font-display);
-  font-size: var(--text-h2);
-  font-weight: 600;
-  color: var(--gold-500);
-  font-variant-numeric: tabular-nums;
+
+.compare__photo button {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 1.25rem;
 }
 
-/* ─── Valores ─── */
-.compare-table__value {
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  color: var(--silver-100);
-  font-variant-numeric: tabular-nums;
-}
-.compare-table__value--feature svg {
-  display: block;
-}
-.compare-feature-check {
-  color: var(--gold-500);
-}
-.compare-feature-missing {
-  color: var(--silver-700);
+.compare__photo button:hover {
+  background: var(--amber);
 }
 
-/* ─── Acciones por vehículo ─── */
-.compare-table__actions {
+.compare__name {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.375rem);
+  font-stretch: 108%;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.compare__name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.compare__table .compare__group th {
+  padding-top: var(--space-6);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-stretch: 108%;
+  font-weight: 700;
+}
+
+.compare__table tbody .compare__group {
+  border-top: 0;
+}
+
+.compare__yes {
+  color: var(--green);
+  font-size: 1.25rem;
+}
+
+.compare__no {
+  color: var(--line-strong);
+  font-size: 1.25rem;
+}
+
+.compare__table tfoot td {
   padding-top: var(--space-5);
 }
-.compare-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
-  font-family: var(--font-ui);
-  font-size: var(--text-ui-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  text-align: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  transition: all var(--duration-fast) var(--ease-out-quart);
-}
-.compare-action-btn + .compare-action-btn {
-  margin-top: var(--space-2);
-}
-.compare-action-btn--detail {
-  background: transparent;
-  color: var(--gold-500);
-  border-color: var(--gold-500);
-}
-.compare-action-btn--detail:hover,
-.compare-action-btn--detail:focus-visible {
-  background: var(--gold-500);
-  color: var(--ink-950);
-}
-.compare-action-btn--whatsapp {
-  background: var(--whatsapp);
-  color: #ffffff;
-  border-color: var(--whatsapp);
-}
-.compare-action-btn--whatsapp:hover,
-.compare-action-btn--whatsapp:focus-visible {
-  filter: brightness(1.1);
+
+.compare__terms {
+  margin-top: var(--space-4);
 }
 
-/* ─── Móvil ─── */
-@media (max-width: 768px) {
-  .compare-table th,
-  .compare-table td {
-    padding: var(--space-3) var(--space-4);
+/* En el teléfono cada dato pone su nombre encima: caben todos sin deslizar */
+@media (max-width: 767px) {
+  .compare__table,
+  .compare__table thead,
+  .compare__table tbody,
+  .compare__table tfoot {
+    display: block;
   }
-  .compare-table__vehicle-header {
-    min-width: 180px;
+  .compare__table tr {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--space-3);
   }
-  .compare-table__label-cell,
-  .compare-table__label {
-    min-width: 110px;
-    max-width: 150px;
+  .compare__table th,
+  .compare__table td {
+    padding: 0 0 0.75rem;
+  }
+  .compare__corner {
+    display: none;
+  }
+  .compare__table tbody th {
+    grid-column: 1 / -1;
+    padding: 0.625rem 0 0.125rem;
+    font-size: var(--text-sm);
+  }
+  .compare__table td {
+    overflow-wrap: anywhere;
+  }
+  /* Botón más pequeño para no tapar la foto; ::after conserva los 44px de toque */
+  .compare__photo button {
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+  .compare__photo button::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .compare__table .btn {
+    padding-inline: 0.5rem;
+    font-size: var(--text-sm);
   }
 }
