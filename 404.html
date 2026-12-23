@@ -1,22 +1,25 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="es-DO">
   <head>
-    <meta charset="utf-8">
-    <title>A2C International</title>
-    <script type="text/javascript">
-      // SPA redirect for GitHub Pages
-      // Redirects all 404s to index.html so React Router can handle them
-      var pathSegmentsToKeep = 1; // /A2C/ is the base path
-      var l = window.location;
-      l.replace(
-        l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-        l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-        l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-        (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-        l.hash
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A2C International: carros nuevos y usados en Santo Domingo</title>
+    <link rel="canonical" href="https://a2c-international.vercel.app/" />
+    <script>
+      // Conserva la página, los filtros y la sección de los enlaces ya compartidos.
+      location.replace(
+        "https://a2c-international.vercel.app" +
+          location.pathname.replace(/^\/A2C(?=\/|$)/i, "").replace(/^\/*/, "/") +
+          location.search + location.hash
       );
     </script>
+    <meta http-equiv="refresh" content="1; url=https://a2c-international.vercel.app/" />
+    <meta property="og:title" content="A2C International: carros nuevos y usados en Santo Domingo" />
+    <meta property="og:description" content="Carros nuevos y usados en Santo Domingo, con garantía y financiamiento. Mira el inventario, calcula tu cuota y escríbenos por WhatsApp." />
+    <meta property="og:url" content="https://a2c-international.vercel.app/" />
+    <meta property="og:image" content="https://a2c-international.vercel.app/og.jpg" />
   </head>
   <body>
+    <p>La página se mudó a <a href="https://a2c-international.vercel.app/">a2c-international.vercel.app</a>.</p>
   </body>
 </html>
