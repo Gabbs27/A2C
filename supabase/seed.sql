@@ -174,7 +174,7 @@ FROM nuevo CROSS JOIN (
 -- Mercedes-Benz G 63 AMG
 WITH nuevo AS (
   INSERT INTO vehicles (created_at, brand, model, year, price_usd, mileage, fuel_type, transmission, engine, color, interior_color, doors, condition, body_type, description, features, status, location, featured, vehicle_history)
-  VALUES ('2026-11-15T14:00:00Z', 'Mercedes-Benz', 'G 63 AMG', 2016, 98000, 52400, 'gasolina', 'automatica', 'V8 biturbo 5.5 L, 563 HP', 'Gris', 'Negro', 5, 'usado', 'suv', 'Esta unidad ya tiene dueño. Si buscas una parecida, escríbenos y te avisamos cuando llegue.', ARRAY['Escape lateral AMG', '3 bloqueos de diferencial', 'Asientos en piel', 'Harman Kardon']::TEXT[], 'vendido', 'Santo Domingo, RD', false, 'Historial verificado, título limpio.')
+  VALUES ('2026-11-15T14:00:00Z', 'Mercedes-Benz', 'G 63 AMG', 2016, 98000, 52400, 'gasolina', 'automatica', 'V8 biturbo 5.5 L, 563 HP', 'Gris', 'Negro', 5, 'usado', 'suv', 'Este ya tiene dueño. Si buscas uno parecido, escríbenos y te avisamos cuando llegue.', ARRAY['Escape lateral AMG', '3 bloqueos de diferencial', 'Asientos en piel', 'Harman Kardon']::TEXT[], 'vendido', 'Santo Domingo, RD', false, 'Historial verificado, título limpio.')
   RETURNING id
 )
 INSERT INTO vehicle_images (vehicle_id, image_url, display_order, is_primary)

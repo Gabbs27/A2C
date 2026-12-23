@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FiAlertCircle, FiArrowLeft, FiCheck, FiMinus, FiX } from 'react-icons/fi'
 import { fetchVehiclesByIds } from '../lib/api'
 import { estimateMonthly, estimateTerms } from '../lib/finance'
+import VehicleName from '../components/VehicleName'
 import {
   formatDOP, formatKm, formatUSD, imageSources, interestMessage, labelFor,
   normalizeKey, primaryImage, vehicleName,
@@ -181,7 +182,7 @@ export default function ComparePage() {
                       </button>
                     </div>
                     <Link to={`/vehiculo/${v.id}`} className="compare__name">
-                      <span className="nowrap">{v.brand}</span> {v.model}
+                      <VehicleName vehicle={v} />
                     </Link>
                   </th>
                 )
@@ -224,7 +225,7 @@ export default function ComparePage() {
               <td role="cell" className="compare__corner" />
               {vehicles.map((v) => (
                 <td key={v.id} role="cell">
-                  <WhatsAppLink message={interestMessage(v)} className="btn btn--whatsapp btn--block">
+                  <WhatsAppLink message={interestMessage(v)} className="btn btn--dark btn--block">
                     Preguntar
                   </WhatsAppLink>
                 </td>

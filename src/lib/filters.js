@@ -78,3 +78,15 @@ export function filterVehicles(vehicles, filters, sort = 'recent') {
   const isSold = (v) => normalizeKey(v.status) === 'vendido'
   return [...result.filter((v) => !isSold(v)), ...result.filter(isSold)]
 }
+
+/**
+ * El mejor carro disponible para un presupuesto: el de mayor precio que entra.
+ * Si no entra ninguno, el más barato de los que cumplen lo demás (fits: false).
+ */
+export function bestForBudget(vehicles, { cuota_max, price_max, ...rest }) {
+  const candidates = filterVehicles(vehicles, { ...rest, status: 'disponible' }, 'price_desc')
+    .filter((v) => v.price_usd > 0)
+  const [best] = filterVehicles(candidates, { cuota_max, price_max }, 'price_desc')
+  if (best) return { vehicle: best, fits: true }
+  return { vehicle: candidates.at(-1) ?? null, fits: false }
+}

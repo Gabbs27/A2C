@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { FaCarSide, FaWhatsapp } from 'react-icons/fa'
 import { FiPhone } from 'react-icons/fi'
 import { PHONE_E164, whatsappLink } from '../lib/siteConfig'
@@ -11,13 +11,13 @@ export default function MobileBar() {
 
   return (
     <nav className="mobile-bar on-dark" aria-label="Accesos rápidos">
-      <Link to="/inventario" className="mobile-bar__item">
+      <NavLink to="/inventario" className="mobile-bar__item">
         <FaCarSide aria-hidden="true" />
         Inventario
-      </Link>
+      </NavLink>
       <a
         href={whatsappLink('Hola, quiero información sobre sus vehículos.')}
-        className="mobile-bar__item mobile-bar__item--main"
+        className="mobile-bar__item"
         target="_blank"
         rel="noopener noreferrer"
       >

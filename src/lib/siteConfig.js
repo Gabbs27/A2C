@@ -18,7 +18,7 @@ export const ADDRESS = {
   display: 'Avenida 6, Santo Domingo 11114, República Dominicana',
   mapsUrl: 'https://maps.google.com/?q=A2C+International+Santo+Domingo',
   mapsEmbed:
-    'https://maps.google.com/maps?q=A2C+International+Avenida+6+Santo+Domingo+Republica+Dominicana&z=15&ie=UTF8&output=embed',
+    'https://maps.google.com/maps?q=A2C+International+Avenida+6+Santo+Domingo+Republica+Dominicana&hl=es&z=15&ie=UTF8&output=embed',
 }
 
 // Horario comercial. De aquí salen el horario visible, el aviso de

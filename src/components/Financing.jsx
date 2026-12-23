@@ -9,10 +9,10 @@ export default function Financing() {
     <section className="section section--silver" id="financiamiento" aria-labelledby="financing-title">
       <div className="container">
         <div className="section__head">
-          <h2 id="financing-title">Calcula tu cuota antes de venir</h2>
+          <h2 id="financing-title">Saca la cuenta completa</h2>
           <p className="lead">
-            Trabajamos con bancos aliados e inicial desde el {FINANCING.downPct}%.
-            Prueba números y mándanos el plan que te convenga.
+            Trabajamos con bancos aliados y la inicial empieza en el {FINANCING.downPct}%.
+            Cambia la inicial y el plazo, y mándanos el plan que te convenga.
           </p>
         </div>
         <FinanceCalculator exchangeRate={data?.exchangeRate} />

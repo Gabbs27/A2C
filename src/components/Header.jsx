@@ -83,7 +83,7 @@ export default function Header() {
 
         <WhatsAppLink
           message="Hola, quiero información sobre sus vehículos."
-          className="btn btn--sm btn--whatsapp header__cta"
+          className="btn btn--sm btn--outline header__cta"
         >
           Escríbenos
         </WhatsAppLink>

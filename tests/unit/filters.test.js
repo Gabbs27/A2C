@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { activeFilterChips, countFilters, filterVehicles, readFilters } from '../../src/lib/filters.js'
+import { activeFilterChips, bestForBudget, countFilters, filterVehicles, readFilters } from '../../src/lib/filters.js'
 import { DEMO_VEHICLES } from '../../src/lib/demoData.js'
 import { estimateMonthly } from '../../src/lib/finance.js'
 
@@ -49,4 +49,19 @@ test('etiquetas de los filtros activos', () => {
     '“rav”', 'Jeepeta (SUV)', 'Hasta US$1,200 al mes', 'Del 2020 en adelante',
   ])
   assert.equal(countFilters(active), 3) // la búsqueda tiene su propio campo
+})
+
+test('con un presupuesto se propone el mejor carro disponible que entra', () => {
+  const { vehicle, fits } = bestForBudget(DEMO_VEHICLES, { cuota_max: '1250' })
+  assert.equal(vehicle.id, 'demo-bmw-m4')
+  assert.equal(fits, true)
+  // Ni vendidos ni reservados, aunque el presupuesto alcance
+  assert.equal(bestForBudget(DEMO_VEHICLES, {}).vehicle.status, 'disponible')
+})
+
+test('si no entra ninguno se propone el más barato de ese tipo', () => {
+  const { vehicle, fits } = bestForBudget(DEMO_VEHICLES, { body_type: 'coupe', cuota_max: '500' })
+  assert.equal(vehicle.id, 'demo-bmw-m4')
+  assert.equal(fits, false)
+  assert.deepEqual(bestForBudget([], { cuota_max: '500' }), { vehicle: null, fits: false })
 })

@@ -26,7 +26,10 @@ incluido lo que lee Google:
 | Sección | Archivo |
 |---|---|
 | Titular de la portada | `src/components/Hero.jsx` |
-| Foto de la portada | `public/hero/` (escritorio, tableta y teléfono) |
+| Foto de la portada | Sale del inventario: el mejor carro disponible para la cuota elegida |
+| Cuota con la que abre la portada | `MODES` en `src/components/Hero.jsx` |
+| Carro de "Revisado antes de que lo veas" | `public/carro-revisado.webp` (recortado, sin fondo) |
+| Carro de "Vende tu carro" | `public/carro-vender.webp` (recortado, sin fondo) |
 | Qué incluye comprar aquí | `src/components/Included.jsx` |
 | Vende tu carro | `src/components/SellCar.jsx` |
 | Vehículos de ejemplo | `src/lib/demoData.js`, y luego `npm run seed` |
@@ -35,5 +38,9 @@ incluido lo que lee Google:
 
 ## Colores y letra
 
-Están al principio de [`src/index.css`](src/index.css). El ámbar (`--amber`) se
-reserva para la acción principal de cada pantalla; el verde, para WhatsApp.
+El color de cada tarjeta y de cada ficha sale solo de la foto principal del
+vehículo: para cambiarlo, cambia la foto.
+
+Los demás están al principio de [`src/index.css`](src/index.css). El ámbar (`--amber`) se
+reserva para la acción principal de cada pantalla. WhatsApp se reconoce por su
+ícono, no por el verde: ese tono choca con los colores de los carros.

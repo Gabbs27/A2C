@@ -16,7 +16,7 @@
 }
 
 .compare__head h1 {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-size: var(--text-h2);
 }
 
 .compare__toggle {
@@ -58,7 +58,7 @@
 .compare__table tbody th {
   padding-left: 0;
   color: var(--ink-2);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .compare__table tbody tr {
@@ -103,8 +103,8 @@
 .compare__name {
   display: inline-block;
   margin-top: var(--space-3);
-  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.375rem);
-  font-stretch: 108%;
+  font-size: clamp(1rem, 0.85rem + 0.4vw, 1.25rem);
+  font-stretch: 112%;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -121,7 +121,7 @@
   padding-top: var(--space-6);
   color: var(--ink);
   font-size: 1.25rem;
-  font-stretch: 108%;
+  font-stretch: 112%;
   font-weight: 700;
 }
 
@@ -173,7 +173,17 @@
     font-size: var(--text-sm);
   }
   .compare__table td {
+    font-size: var(--text-sm);
     overflow-wrap: anywhere;
+  }
+  /* Tres columnas en 360px: aquí el nombre sí puede partirse */
+  .compare__name {
+    font-size: var(--text-sm);
+    font-stretch: 100%;
+    overflow-wrap: anywhere;
+  }
+  .compare__name .nowrap {
+    white-space: normal;
   }
   /* Botón más pequeño para no tapar la foto; ::after conserva los 44px de toque */
   .compare__photo button {

@@ -117,25 +117,35 @@ export default function FinanceCalculator({ vehicle, exchangeRate }) {
         </div>
       </div>
 
-      <div className="calc__result on-dark">
+      <div className="calc__result tone on-dark">
         <div aria-live="polite" aria-atomic="true">
-          <p className="calc__result-label">Cuota mensual estimada</p>
+          <p className="calc__result-label">Cuota estimada al mes</p>
           <p className="calc__result-value tabular">{monthly ? formatUSD(monthly) : 'US$—'}</p>
           {monthly && exchangeRate && (
             <p className="calc__result-pesos tabular">{formatDOP(monthly, exchangeRate)}</p>
           )}
         </div>
+        {/* De todo lo que se paga, qué parte es cada cosa */}
+        <div className="calc__split" aria-hidden="true">
+          <i className="is-down" style={{ flexGrow: down }} />
+          <i className="is-loan" style={{ flexGrow: price - down }} />
+          <i className="is-interest" style={{ flexGrow: interest || 0 }} />
+        </div>
         <dl className="tabular">
-          <div>
-            <dt>Monto a financiar</dt>
+          <div className="is-down">
+            <dt>Inicial</dt>
+            <dd>{formatUSD(down)}</dd>
+          </div>
+          <div className="is-loan">
+            <dt>A financiar</dt>
             <dd>{formatUSD(price - down)}</dd>
           </div>
-          <div>
+          <div className="is-interest">
             <dt>Intereses en total</dt>
             <dd>{interest === null ? '—' : formatUSD(interest)}</dd>
           </div>
         </dl>
-        <WhatsAppLink message={message} className="btn btn--whatsapp btn--block">
+        <WhatsAppLink message={message} className="btn btn--lg btn--primary btn--block">
           Consultar este plan
         </WhatsAppLink>
         <p className="calc__note">

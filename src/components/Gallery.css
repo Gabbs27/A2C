@@ -79,11 +79,11 @@
 }
 
 .gallery__thumbs button[aria-current='true'] {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--on-dark);
 }
 
 .gallery__thumbs button:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--amber);
 }
 
 .gallery__thumbs img {

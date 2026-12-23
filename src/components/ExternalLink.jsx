@@ -12,7 +12,7 @@ export default function ExternalLink({ children, ...props }) {
 }
 
 /** Botón de WhatsApp con el mensaje ya escrito. */
-export function WhatsAppLink({ message, className = 'btn btn--whatsapp', children, ...props }) {
+export function WhatsAppLink({ message, className = 'btn btn--dark', children, ...props }) {
   return (
     <ExternalLink href={whatsappLink(message)} className={className} {...props}>
       <FaWhatsapp aria-hidden="true" />

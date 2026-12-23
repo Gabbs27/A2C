@@ -19,7 +19,7 @@ export default function SellCar() {
       return
     }
     const message = [
-      `Hola, quiero vender mi ${form.car.trim()}${form.year ? ` ${form.year}` : ''}.`,
+      `Hola, quiero vender mi ${form.car.trim()}${form.year ? ` del ${form.year}` : ''}.`,
       form.mileage && `Tiene ${Number(form.mileage).toLocaleString('en-US')} km.`,
       '¿Cuánto me ofrecen?',
     ].filter(Boolean).join(' ')
@@ -27,68 +27,76 @@ export default function SellCar() {
   }
 
   return (
-    <section className="section section--dark on-dark" id="vender" aria-labelledby="sell-title">
-      <div className="container sell">
-        <div>
-          <h2 id="sell-title">¿Vendes tu carro? Cuéntanos cuál es</h2>
-          <p className="lead sell__lead">
-            Mándanos los datos por WhatsApp y te hacemos una oferta.
-            El papeleo queda en nuestras manos.
+    <section className="sell" id="vender" aria-labelledby="sell-title">
+      <div className="container sell__grid">
+        <div className="sell__copy">
+          <h2 id="sell-title">Véndenos tu carro</h2>
+          <p className="lead">
+            Completa el mensaje, mándalo por WhatsApp y te hacemos una oferta. El
+            papeleo queda en nuestras manos.
           </p>
-        </div>
 
-        <form className="sell__form" onSubmit={handleSubmit} noValidate>
-          <div className="field sell__car">
-            <label htmlFor="sell-car">Marca y modelo</label>
-            <input
-              id="sell-car"
-              className="input"
-              value={form.car}
-              onChange={set('car')}
-              placeholder="Toyota RAV4"
-              autoComplete="off"
-              aria-required="true"
-              aria-invalid={showError && missingCar}
-              aria-describedby={showError && missingCar ? 'sell-car-error' : undefined}
-            />
+          {/* El formulario es, palabra por palabra, el mensaje que se envía */}
+          <form className="sell__form" onSubmit={handleSubmit} noValidate>
+            <p className="sell__message">
+              Hola, quiero vender mi{' '}
+              <input
+                id="sell-car"
+                className="sell__blank sell__blank--car"
+                aria-label="Marca y modelo"
+                value={form.car}
+                onChange={set('car')}
+                placeholder="Toyota RAV4"
+                autoComplete="off"
+                aria-required="true"
+                aria-invalid={showError && missingCar}
+                aria-describedby={showError && missingCar ? 'sell-car-error' : undefined}
+              />{' '}
+              del{' '}
+              <input
+                className="sell__blank sell__blank--year tabular"
+                aria-label="Año"
+                type="number"
+                inputMode="numeric"
+                min="1980"
+                max={new Date().getFullYear() + 1}
+                value={form.year}
+                onChange={set('year')}
+                placeholder="2020"
+              />
+              . Tiene{' '}
+              <input
+                className="sell__blank sell__blank--km tabular"
+                aria-label="Kilometraje"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={form.mileage}
+                onChange={set('mileage')}
+                placeholder="45000"
+              />{' '}
+              km. ¿Cuánto me ofrecen?
+            </p>
             {showError && missingCar && (
-              <p id="sell-car-error" className="field__error">
+              <p id="sell-car-error" className="sell__error" role="alert">
                 Escribe la marca y el modelo para poder cotizarlo.
               </p>
             )}
-          </div>
-          <div className="field">
-            <label htmlFor="sell-year">Año</label>
-            <input
-              id="sell-year"
-              className="input"
-              type="number"
-              inputMode="numeric"
-              min="1980"
-              max={new Date().getFullYear() + 1}
-              value={form.year}
-              onChange={set('year')}
-              placeholder="2020"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="sell-km">Kilometraje</label>
-            <input
-              id="sell-km"
-              className="input"
-              type="number"
-              inputMode="numeric"
-              min="0"
-              value={form.mileage}
-              onChange={set('mileage')}
-              placeholder="45000"
-            />
-          </div>
-          <button type="submit" className="btn btn--whatsapp sell__submit">
-            <FaWhatsapp aria-hidden="true" />
-            Pedir oferta por WhatsApp
-          </button>
-        </form>
+            <button type="submit" className="btn btn--lg btn--dark">
+              <FaWhatsapp aria-hidden="true" />
+              Pedir oferta por WhatsApp
+            </button>
+          </form>
+        </div>
+
+        <img
+          className="sell__car"
+          src={`${import.meta.env.BASE_URL}carro-vender.webp`}
+          alt=""
+          width="1042"
+          height="566"
+          loading="lazy"
+        />
       </div>
     </section>
   )

@@ -1,28 +1,118 @@
+/* La única franja ámbar de la web: la otra mitad del negocio. */
 .sell {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  align-items: center;
-  gap: var(--space-6) clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(1rem, 3vw, 3rem);
+  overflow-x: clip;
+  background: var(--amber);
 }
 
-.sell__lead {
+.sell__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-block: clamp(3rem, 5vw, 5rem);
+}
+
+.sell__copy .lead {
   margin-top: var(--space-4);
+  color: var(--ink);
 }
 
 .sell__form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: var(--space-4);
+  justify-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
 }
 
-.sell__car,
-.sell__submit {
-  grid-column: 1 / -1;
+.sell__message {
+  font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+  font-stretch: 112%;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: -0.015em;
+  text-wrap: wrap;
 }
 
-@media (max-width: 899px) {
+.sell__blank {
+  min-height: 48px;
+  padding: 0 0.3em;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 4px 4px 0 0;
+  background: rgb(255 255 255 / 0.38);
+  font-weight: 700;
+  line-height: 1.3;
+  appearance: textfield;
+}
+
+.sell__blank::-webkit-inner-spin-button {
+  display: none;
+}
+
+.sell__blank::placeholder {
+  color: #5a3a00;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.sell__blank:hover,
+.sell__blank:focus {
+  background: var(--paper);
+}
+
+.sell__blank[aria-invalid='true'] {
+  outline: 3px solid var(--red);
+}
+
+.sell__blank--car {
+  width: 11.5ch;
+}
+
+.sell__blank--year {
+  width: 5ch;
+}
+
+.sell__blank--km {
+  width: 6.5ch;
+}
+
+.sell__error {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* El carro no cabe en la franja: asoma por arriba y sale por la derecha */
+.sell__car {
+  align-self: start;
+  width: min(70vw, 1080px);
+  max-width: none;
+  height: auto;
+  margin-top: clamp(-10rem, -10vw, -6.5rem);
+  background: radial-gradient(48% 8% at 47% 92%, rgb(30 33 37 / 0.5), transparent);
+}
+
+@media (max-width: 1023px) {
   .sell {
-    grid-template-columns: 1fr;
+    margin-top: 0;
+    padding-top: 1px;
+  }
+  .sell__grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+  }
+  .sell__car {
+    order: -1;
+    justify-self: end;
+    width: min(100%, 620px);
+    margin-top: clamp(-5rem, -12vw, -2.5rem);
+  }
+  .included {
+    padding-bottom: calc(var(--section-y) + 4rem);
+  }
+  .sell__form .btn {
+    width: 100%;
   }
 }

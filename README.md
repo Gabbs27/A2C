@@ -19,10 +19,18 @@ Para cambiar textos, teléfono, horario o fotos: [`GUIA-RAPIDA.md`](GUIA-RAPIDA.
 
 ## Diseño
 
-Showroom claro. El grafito y la plata salen del logo; el ámbar es el único
-acento y se reserva para la acción principal. Una sola familia tipográfica:
-el ancho de la letra marca la jerarquía. Tokens y piezas base (botones, campos,
-estados) en [`src/index.css`](src/index.css).
+El carro pone el color. De cada foto se saca su tono dominante
+([`src/lib/tone.js`](src/lib/tone.js)) y con él se tiñen la tarjeta, la ficha y,
+en la portada, la página entera. De la foto solo salen el matiz y la saturación:
+la claridad está fijada en [`src/index.css`](src/index.css), así que el texto
+blanco se lee siempre, sea cual sea la foto que suba el cliente. Si la foto no
+se puede leer, queda el grafito del logo.
+
+El ámbar es el único acento: la acción principal, las cuotas y la franja de
+"Vende tu carro". Una sola familia tipográfica en tres anchos (125 titulares,
+112 nombres y cifras, 100 lectura) y cuatro grosores (400, 600, 700, 800).
+Tokens y piezas base (botones, campos, estados) en
+[`src/index.css`](src/index.css).
 
 Los documentos de `docs/plans/` describen versiones anteriores del diseño.
 

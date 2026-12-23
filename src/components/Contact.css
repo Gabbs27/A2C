@@ -1,28 +1,37 @@
+.contact-section {
+  background: var(--silver);
+  transition: background-color 600ms var(--ease);
+}
+
 .contact {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: var(--space-6) clamp(2rem, 6vw, 6rem);
 }
 
 .contact__info {
   display: grid;
-  align-content: start;
+  align-content: center;
   justify-items: start;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  padding-block: var(--section-y);
 }
 
 .contact__status {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  border-radius: 22px;
+  background: var(--paper);
   font-weight: 600;
-  color: var(--ink-2);
 }
 
 .contact__status::before {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--line-strong);
 }
@@ -36,13 +45,14 @@
 }
 
 .contact__address {
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-style: normal;
+  line-height: 1.45;
 }
 
 .contact__hours {
   width: 100%;
-  max-width: 26rem;
+  max-width: 30rem;
 }
 
 .contact__hours div {
@@ -50,12 +60,12 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-4);
-  padding-block: 0.625rem;
+  padding-block: 0.75rem;
   border-top: 1px solid var(--line);
 }
 
 .contact__hours dd {
-  color: var(--ink-2);
+  font-weight: 600;
 }
 
 .contact__actions {
@@ -64,20 +74,24 @@
   gap: var(--space-3);
 }
 
+/* El mapa llega hasta el borde de la pantalla, de arriba abajo de la sección */
 .contact__map {
-  width: 100%;
+  width: calc(100% + max(var(--gutter), (100vw - var(--container)) / 2));
+  max-width: none;
   height: 100%;
-  min-height: 380px;
+  min-height: 560px;
   border: 0;
-  border-radius: var(--radius-panel);
-  background: var(--silver);
+  background: var(--line);
 }
 
 @media (max-width: 899px) {
   .contact {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
   .contact__map {
-    min-height: 300px;
+    width: calc(100% + 2 * var(--gutter));
+    min-height: 340px;
+    margin-inline: calc(-1 * var(--gutter));
   }
 }

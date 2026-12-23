@@ -1,5 +1,28 @@
 # Changelog - A2C INTERNATIONAL
 
+## Versión 4.1.0 - Diciembre 2026 (el carro pone el color)
+
+- Portada nueva: la cuota en grande, una marca por cada carro a la venta y el
+  carro que te llevas con ese presupuesto; al mover la barra cambian el carro y
+  el color de la página
+- Cada tarjeta y cada ficha toman el color de su foto, con el contraste del
+  texto garantizado
+- Ficha con la foto y el precio en primer plano, y barra de precio y WhatsApp
+  también en computadora
+- "Vende tu carro" es ahora la frase que se envía por WhatsApp
+- La calculadora muestra qué parte es inicial, préstamo e intereses
+- Los filtros del inventario acompañan al bajar por la lista
+- Tipografía ordenada: tres anchos y cuatro grosores en toda la web
+- La portada dice la inicial que acompaña a la cuota, en vez de un "total" que
+  no incluía los intereses
+- Un vehículo vendido se ve en gris también en su ficha
+- En el teléfono, la barra de la ficha aparece solo cuando el botón de WhatsApp
+  no está a la vista
+- Corregido: nombres montados uno sobre otro al comparar en el teléfono, correo
+  partido en el pie y mapa en inglés
+- Fuera el verde de WhatsApp: los botones siguen los colores de la página y se
+  reconocen por el ícono
+
 ## Versión 4.0.1 - Diciembre 2026 (Vercel)
 
 - La web pasa de GitHub Pages a Vercel: cada cambio en `main` se publica solo y

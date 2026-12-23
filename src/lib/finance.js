@@ -25,4 +25,4 @@ export function estimateMonthly(price, terms = FINANCING) {
 
 /** Texto que acompaña siempre a una cuota estimada. */
 export const estimateTerms = (terms = FINANCING) =>
-  `con ${terms.downPct}% de inicial, ${terms.months} meses y ${terms.annualRate}% anual`
+  `con ${terms.downPct}% de inicial, a ${terms.months} meses y al ${terms.annualRate}% anual`

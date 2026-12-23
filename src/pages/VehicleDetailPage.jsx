@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FiArrowLeft, FiCheck, FiPhone, FiShare2 } from 'react-icons/fi'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useInventory } from '../hooks/useInventory'
+import { usePageTone, useTone } from '../hooks/useTone'
 import { fetchVehicleDetail } from '../lib/api'
 import { estimateMonthly, estimateTerms } from '../lib/finance'
 import { PHONE_E164, SITE_NAME, whatsappLink } from '../lib/siteConfig'
@@ -19,6 +20,7 @@ import EmptyState from '../components/EmptyState'
 import FinanceCalculator from '../components/FinanceCalculator'
 import Gallery from '../components/Gallery'
 import VehicleCard from '../components/VehicleCard'
+import VehicleName from '../components/VehicleName'
 import ExternalLink, { WhatsAppLink } from '../components/ExternalLink'
 import './VehicleDetailPage.css'
 
@@ -80,6 +82,19 @@ export default function VehicleDetailPage() {
     [vehicle, inventory]
   )
   const images = useMemo(() => sortedImages(vehicle), [vehicle])
+  // La página entera se viste del color del carro; un vendido se queda en gris
+  const tone = useTone(primaryImage(vehicle)?.image_url)
+  usePageTone(normalizeKey(vehicle?.status) === 'vendido' ? null : tone)
+
+  // La barra repite el botón de contacto solo cuando el de la página no se ve
+  const [actions, setActions] = useState(null)
+  const [actionsVisible, setActionsVisible] = useState(true)
+  useEffect(() => {
+    if (!actions) return undefined
+    const observer = new IntersectionObserver(([entry]) => setActionsVisible(entry.isIntersecting))
+    observer.observe(actions)
+    return () => observer.disconnect()
+  }, [actions])
 
   if (isLoading) {
     return (
@@ -128,7 +143,7 @@ export default function VehicleDetailPage() {
   ].filter(Boolean)
 
   return (
-    <div className="page detail">
+    <div className="detail">
       <SEO
         title={`${name} ${vehicle.year}`}
         description={[
@@ -144,105 +159,111 @@ export default function VehicleDetailPage() {
         jsonLd={data.demo ? undefined : vehicleSchema(vehicle)}
       />
 
-      <div className="container">
-        <Link to="/inventario" className="text-link detail__back">
-          <FiArrowLeft aria-hidden="true" />
-          Inventario
-        </Link>
+      <div className="detail__stage tone on-dark">
+        <div className="container">
+          <Link to="/inventario" className="text-link detail__back">
+            <FiArrowLeft aria-hidden="true" />
+            Inventario
+          </Link>
 
-        <div className="detail__top">
-          <Gallery images={images} name={`${name} ${vehicle.year}`} />
+          <h1 className="detail__name">
+            <VehicleName vehicle={vehicle} />
+          </h1>
 
-          <div className="detail__panel">
-            <div className="detail__heading">
-              <span className={`status status--${status}`}>{labelFor('status', status)}</span>
-              <h1><span className="nowrap">{vehicle.brand}</span> {vehicle.model}</h1>
-              <ul className="detail__facts tabular">
-                {facts.map((fact) => <li key={fact}>{fact}</li>)}
-              </ul>
-            </div>
+          <div className="detail__top">
+            <Gallery images={images} name={`${name} ${vehicle.year}`} />
 
-            <div className="detail__pricing tabular">
-              <p className="detail__price">{price || 'Consultar precio'}</p>
-              {pesos && <p className="detail__pesos">{pesos}</p>}
+            <div className="detail__panel">
+              <div className="detail__heading">
+                <span className={`status status--${status}`}>{labelFor('status', status)}</span>
+                <ul className="detail__facts tabular">
+                  {facts.map((fact) => <li key={fact}>{fact}</li>)}
+                </ul>
+              </div>
+
+              <div className="tabular">
+                <p className={`detail__price${isSold ? ' is-sold' : ''}`}>{price || 'Consultar precio'}</p>
+                {pesos && <p className="detail__pesos">{pesos}</p>}
+              </div>
               {monthly && (
-                <p className="detail__monthly">
+                <p className="detail__monthly tabular">
                   <strong>{formatUSD(monthly)} al mes</strong>
                   <span>Cuota estimada {estimateTerms()}</span>
                 </p>
               )}
+
+              <div className="detail__actions" ref={setActions}>
+                <WhatsAppLink message={message} className="btn btn--lg btn--primary btn--block detail__main-action">
+                  {isSold ? 'Pedir uno parecido' : 'Preguntar por WhatsApp'}
+                </WhatsAppLink>
+                <a href={`tel:${PHONE_E164}`} className="btn btn--outline">
+                  <FiPhone aria-hidden="true" />
+                  Llamar
+                </a>
+                <ShareButton title={`${name} ${vehicle.year} en ${SITE_NAME}`} />
+              </div>
+              {vehicle.location && <p className="detail__location">Está en {vehicle.location}</p>}
+              {vehicle.instagram_url?.startsWith('https://') && (
+                <ExternalLink href={vehicle.instagram_url} className="text-link">Verlo en Instagram</ExternalLink>
+              )}
             </div>
-
-            <div className="detail__actions">
-              <WhatsAppLink message={message} className="btn btn--whatsapp btn--block detail__main-action">
-                {isSold ? 'Buscar uno parecido' : 'Preguntar por WhatsApp'}
-              </WhatsAppLink>
-              <a href={`tel:${PHONE_E164}`} className="btn btn--outline">
-                <FiPhone aria-hidden="true" />
-                Llamar
-              </a>
-              <ShareButton title={`${name} ${vehicle.year} en ${SITE_NAME}`} />
-            </div>
-            {vehicle.location && <p className="detail__location">Está en {vehicle.location}</p>}
-            {vehicle.instagram_url?.startsWith('https://') && (
-              <ExternalLink href={vehicle.instagram_url} className="text-link">Verlo en Instagram</ExternalLink>
-            )}
-          </div>
-
-          <div className="detail__body">
-            {vehicle.description && <p className="detail__description">{vehicle.description}</p>}
-
-            {vehicle.features?.length > 0 && (
-              <section aria-labelledby="features-title">
-                <h2 id="features-title">Equipamiento</h2>
-                <ul className="detail__features">
-                  {vehicle.features.map((feature) => (
-                    <li key={feature}><FiCheck aria-hidden="true" />{feature}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            <section aria-labelledby="specs-title">
-              <h2 id="specs-title">Especificaciones</h2>
-              <dl className="detail__specs">
-                {specsOf(vehicle).map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            {vehicle.vehicle_history && (
-              <section aria-labelledby="history-title">
-                <h2 id="history-title">Historial</h2>
-                <p>{vehicle.vehicle_history}</p>
-              </section>
-            )}
-            {vehicle.inspection_notes && (
-              <section aria-labelledby="inspection-title">
-                <h2 id="inspection-title">Notas de inspección</h2>
-                <p>{vehicle.inspection_notes}</p>
-              </section>
-            )}
           </div>
         </div>
+      </div>
+
+      <div className="container detail__info">
+        <div className="detail__body">
+          {vehicle.description && <p className="detail__description">{vehicle.description}</p>}
+
+          {vehicle.features?.length > 0 && (
+            <section aria-labelledby="features-title">
+              <h2 id="features-title">Equipamiento</h2>
+              <ul className="detail__features">
+                {vehicle.features.map((feature) => (
+                  <li key={feature}><FiCheck aria-hidden="true" />{feature}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {vehicle.vehicle_history && (
+            <section aria-labelledby="history-title">
+              <h2 id="history-title">Historial</h2>
+              <p>{vehicle.vehicle_history}</p>
+            </section>
+          )}
+          {vehicle.inspection_notes && (
+            <section aria-labelledby="inspection-title">
+              <h2 id="inspection-title">Notas de inspección</h2>
+              <p>{vehicle.inspection_notes}</p>
+            </section>
+          )}
+        </div>
+
+        <section className="detail__specs" aria-labelledby="specs-title">
+          <h2 id="specs-title">Especificaciones</h2>
+          <dl>
+            {specsOf(vehicle).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         {data.demo && <DemoNotice />}
       </div>
 
       {vehicle.price_usd && !isSold && (
-        <section className="section section--silver detail__finance" aria-labelledby="calc-title">
+        <section className="section section--silver" aria-labelledby="calc-title">
           <div className="container">
-            <div className="section__head"><h2 id="calc-title">Calcula tu cuota</h2></div>
+            <div className="section__head"><h2 id="calc-title">Ajusta tu cuota</h2></div>
             <FinanceCalculator key={vehicle.id} vehicle={vehicle} exchangeRate={data.exchangeRate} />
           </div>
         </section>
       )}
 
       {similar.length > 0 && (
-        <section className="container detail__related" aria-labelledby="related-title">
+        <section className="section container" aria-labelledby="related-title">
           <div className="section__head"><h2 id="related-title">Parecidos a este</h2></div>
           <div className="detail__related-grid">
             {similar.map((v) => (
@@ -252,15 +273,16 @@ export default function VehicleDetailPage() {
         </section>
       )}
 
-      <div className="detail-bar on-dark">
+      <div className={`detail-bar on-dark${actionsVisible ? '' : ' is-shown'}`}>
+        <p className="detail-bar__name">{name} {vehicle.year}</p>
         <p className="tabular">
-          <strong>{price || 'Consultar precio'}</strong>
+          <strong>{isSold ? 'Vendido' : price || 'Consultar precio'}</strong>
           {monthly && <span>{formatUSD(monthly)} al mes</span>}
         </p>
         <a href={`tel:${PHONE_E164}`} className="detail-bar__call" aria-label="Llamar">
           <FiPhone aria-hidden="true" />
         </a>
-        <a href={whatsappLink(message)} className="btn btn--whatsapp" target="_blank" rel="noopener noreferrer">
+        <a href={whatsappLink(message)} className="btn btn--primary" target="_blank" rel="noopener noreferrer">
           <FaWhatsapp aria-hidden="true" />
           WhatsApp
         </a>

@@ -15,7 +15,7 @@ export default function Contact() {
   }, [])
 
   return (
-    <section className="section" id="contacto" aria-labelledby="contact-title">
+    <section className="contact-section" id="contacto" aria-labelledby="contact-title">
       <div className="container contact">
         <div className="contact__info">
           <h2 id="contact-title">Ven a verlos o escríbenos</h2>

@@ -296,7 +296,7 @@ export const DEMO_VEHICLES = [
     body_type: 'suv',
     status: 'vendido',
     description:
-      'Esta unidad ya tiene dueño. Si buscas una parecida, escríbenos y te avisamos cuando llegue.',
+      'Este ya tiene dueño. Si buscas uno parecido, escríbenos y te avisamos cuando llegue.',
     features: ['Escape lateral AMG', '3 bloqueos de diferencial', 'Asientos en piel', 'Harman Kardon'],
     images: [
       photo('1520031441872-265e4ff70366'),

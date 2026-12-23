@@ -21,7 +21,7 @@
   grid-column: 1 / -1;
   padding-top: var(--space-5);
   font-size: 1.375rem;
-  font-stretch: 108%;
+  font-stretch: 112%;
   font-weight: 700;
 }
 
@@ -39,7 +39,7 @@
 
 .field__optional {
   color: var(--ink-2);
-  font-weight: 450;
+  font-weight: 400;
 }
 
 .form__check {
@@ -160,7 +160,7 @@
   border: 1.5px solid var(--line);
   border-radius: 18px;
   font-size: var(--text-sm);
-  font-weight: 550;
+  font-weight: 600;
 }
 
 .form__tags button:hover {

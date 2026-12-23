@@ -23,23 +23,55 @@ test.describe('Portada', () => {
     await expect(page).toHaveTitle(/A2C/)
     await expect(cards(page).first()).toBeVisible()
 
-    await page.getByLabel('Tipo', { exact: true }).selectOption('suv')
+    await page.getByRole('radio', { name: 'Jeepetas' }).check()
     const button = page.getByRole('button', { name: /^ver \d+ vehículos?$/i })
     const count = (await button.innerText()).match(/\d+/)[0]
     await button.click()
 
-    await expect(page).toHaveURL(/inventario\?.*body_type=suv.*cuota_max=1200/)
+    await expect(page).toHaveURL(/inventario\?.*body_type=suv.*cuota_max=1250/)
     await expect(cards(page)).toHaveCount(Number(count))
-    await expect(page.getByRole('button', { name: /hasta us\$1,200 al mes/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /hasta us\$1,250 al mes/i })).toBeVisible()
   })
 
-  test('si no hay ninguno así, ofrece pedirlo por WhatsApp', async ({ page }) => {
+  test('al mover la cuota cambian el carro y el color de la página', async ({ page }) => {
+    await page.goto('')
+    const car = page.locator('.stage__car-name')
+    const toneOf = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--tone-h'))
+    await expect(car).toHaveText('BMW M4 Competition 2018')
+    await expect.poll(toneOf).not.toBe('')
+    const before = await toneOf()
+
+    await page.getByRole('slider', { name: 'Cuota al mes' }).fill('500')
+    await expect(car).toHaveText('Toyota Corolla LE 2021')
+    await expect.poll(toneOf).not.toBe(before)
+    await expect(page.getByRole('button', { name: /^ver 1 vehículo$/i })).toBeVisible()
+  })
+
+  test('la barra no se mueve al cambiar de carro', async ({ page }) => {
+    await page.goto('')
+    const slider = page.getByRole('slider', { name: 'Cuota al mes' })
+    const car = page.locator('.stage__car-name')
+    await expect(car).toHaveText('BMW M4 Competition 2018')
+    const top = () => slider.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY))
+    const before = await top()
+    // Nombres de una y de dos líneas
+    for (const [amount, name] of [['500', /Corolla/], ['800', /Tacoma/], ['3150', /AMG/]]) {
+      await slider.fill(amount)
+      await expect(car).toHaveText(name)
+      expect(await top()).toBe(before)
+    }
+  })
+
+  test('si no hay ninguno así, enseña el más cercano y ofrece pedirlo', async ({ page }) => {
     await page.goto('')
     await expect(cards(page).first()).toBeVisible()
-    await page.getByLabel('Marca', { exact: true }).selectOption('porsche')
+    await page.getByRole('radio', { name: 'Coupés' }).check()
+    await page.getByRole('slider', { name: 'Cuota al mes' }).fill('600')
+    await expect(page.locator('.stage__car')).toContainText('Lo más cercano')
+    await expect(page.locator('.stage__car-name')).toContainText('BMW M4')
     const ask = page.getByRole('link', { name: /pídelo por whatsapp/i })
     await expect(ask).toBeVisible()
-    expect(await waMessage(ask)).toContain('Porsche')
+    expect(await waMessage(ask)).toMatch(/coupés con cuota de hasta US\$600 al mes/)
   })
 
   test('vender: el mensaje de WhatsApp lleva los datos del carro', async ({ page, context }) => {
@@ -55,13 +87,13 @@ test.describe('Portada', () => {
     await popup.waitForURL(/wa\.me/)
     const text = new URL(popup.url()).searchParams.get('text')
     expect(text).toContain('Honda Civic')
-    expect(text).toContain('2019')
+    expect(text).toContain('del 2019')
   })
 
   test('el enlace para saltar al contenido es lo primero con Tab', async ({ page }, testInfo) => {
     test.skip(isMobile(testInfo), 'WebKit no enfoca enlaces con Tab')
     await page.goto('')
-    await expect(page.locator('.hero')).toBeVisible()
+    await expect(page.locator('.stage')).toBeVisible()
     await page.keyboard.press('Tab')
     await expect(page.locator('.skip-nav')).toBeFocused()
   })
@@ -184,9 +216,20 @@ test.describe('Ficha', () => {
     await expect(lightbox).toHaveCount(0)
   })
 
+  test('la barra de contacto solo aparece si el botón de la página no se ve', async ({ page }) => {
+    await page.goto('vehiculo/demo-corolla')
+    const bar = page.locator('.detail-bar')
+    const main = page.getByRole('link', { name: /preguntar por whatsapp/i })
+    await main.scrollIntoViewIfNeeded()
+    await expect(bar).toBeHidden()
+    await page.getByRole('heading', { name: 'Ajusta tu cuota' }).scrollIntoViewIfNeeded()
+    await expect(bar).toBeVisible()
+    await expect(bar.getByRole('link', { name: /whatsapp/i })).toBeVisible()
+  })
+
   test('la calculadora responde al plazo', async ({ page }) => {
     await page.goto('vehiculo/demo-corolla')
-    const calc = page.locator('.detail__finance')
+    const calc = page.getByRole('region', { name: 'Ajusta tu cuota' })
     await expect(calc.getByText('US$461')).toBeVisible()
     await calc.getByText('60', { exact: true }).click()
     await expect(calc.getByText('US$461')).toHaveCount(0)
@@ -212,9 +255,8 @@ test('comparador: solo diferencias y quitar uno', async ({ page }) => {
 
 test('ruta inexistente: 404 con salida al inventario', async ({ page }) => {
   await page.goto('ruta-inexistente')
-  await expect(page.getByText(/error 404/i)).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/no existe/i)
-  await expect(page.getByRole('link', { name: /explorar inventario/i })).toHaveAttribute('href', /\/inventario$/)
+  await expect(page.getByRole('link', { name: 'Ver el inventario' })).toHaveAttribute('href', /\/inventario$/)
   // Una página que no existe no declara canónica
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
 })

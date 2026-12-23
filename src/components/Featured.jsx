@@ -19,23 +19,23 @@ export default function Featured() {
   const vehicles = pickFeatured(data?.vehicles || [])
 
   return (
-    <section className="section" id="featured" aria-labelledby="featured-title">
+    <section className="section featured" id="featured" aria-labelledby="featured-title">
       <div className="container">
         <div className="section__head">
           <h2 id="featured-title">Recién llegados</h2>
-          <Link to="/inventario" className="text-link">Ver todo el inventario</Link>
+          <Link to="/inventario" className="btn btn--dark">Ver todo el inventario</Link>
         </div>
 
         {isPending ? (
           <div className="featured__grid" role="status" aria-label="Cargando vehículos">
             {Array.from({ length: LIMIT }, (_, i) => (
-              <VehicleCardSkeleton key={i} large={i === 0} />
+              <VehicleCardSkeleton key={i} poster={i === 0} />
             ))}
           </div>
         ) : vehicles.length === 0 ? (
           <p className="lead">
-            Estamos renovando el inventario. Escríbenos y te decimos qué unidades
-            están por llegar.
+            Estamos renovando el inventario. Escríbenos y te decimos qué está
+            por llegar.
           </p>
         ) : (
           <div className="featured__grid">
@@ -44,11 +44,11 @@ export default function Featured() {
                 key={vehicle.id}
                 vehicle={vehicle}
                 exchangeRate={data.exchangeRate}
-                large={i === 0}
+                poster={i === 0}
                 sizes={
                   i === 0
-                    ? '(max-width: 639px) 100vw, 50vw'
-                    : '(max-width: 639px) 100vw, (max-width: 1099px) 50vw, 25vw'
+                    ? '(max-width: 767px) 82vw, (max-width: 1099px) 100vw, 60vw'
+                    : '(max-width: 767px) 82vw, (max-width: 1099px) 50vw, 40vw'
                 }
               />
             ))}

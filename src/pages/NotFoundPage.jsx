@@ -9,11 +9,11 @@ export default function NotFoundPage() {
       <div className="container not-found">
         <h1>Esta página no existe</h1>
         <p className="lead">
-          Error 404. El enlace está incompleto o la página se movió. Los
+          El enlace está incompleto o la página se movió. Los
           vehículos siguen en el inventario.
         </p>
         <div className="not-found__actions">
-          <Link to="/inventario" className="btn btn--primary">Explorar inventario</Link>
+          <Link to="/inventario" className="btn btn--primary">Ver el inventario</Link>
           <Link to="/" className="btn btn--outline">Ir al inicio</Link>
         </div>
       </div>

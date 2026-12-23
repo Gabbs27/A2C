@@ -1,18 +1,17 @@
-import { Link } from 'react-router-dom'
 import './Included.css'
 
 const INCLUDED = [
   {
     title: 'Inspección técnica',
-    body: 'Revisamos cada unidad antes de ponerla a la venta y te entregamos el reporte de su estado.',
+    body: 'Revisamos cada vehículo antes de ponerlo a la venta y te entregamos el reporte de su estado.',
   },
   {
     title: 'Historial y título limpios',
-    body: 'Cada unidad viene con título limpio y su historial de servicio documentado.',
+    body: 'Cada vehículo viene con título limpio y su historial de servicio documentado.',
   },
   {
     title: 'Garantía',
-    body: 'Tu vehículo sale con garantía. Pregúntanos qué cubre la de la unidad que te interesa.',
+    body: 'Tu vehículo sale con garantía. Pregúntanos qué cubre la del que te interesa.',
   },
   {
     title: 'Entrega en todo el país',
@@ -30,12 +29,18 @@ const INCLUDED = [
 
 export default function Included() {
   return (
-    <section className="section" id="servicios" aria-labelledby="included-title">
-      <div className="container included">
-        <div className="included__intro">
-          <h2 id="included-title">Qué incluye comprar con nosotros</h2>
-          <Link to="/inventario" className="btn btn--dark">Ver inventario</Link>
-        </div>
+    <section className="section included" id="servicios" aria-labelledby="included-title">
+      <div className="container">
+        <h2 id="included-title" className="included__title">Revisado antes de que lo veas</h2>
+        {/* El carro se planta sobre las letras del título */}
+        <img
+          className="included__car"
+          src={`${import.meta.env.BASE_URL}carro-revisado.webp`}
+          alt=""
+          width="1517"
+          height="573"
+          loading="lazy"
+        />
         <dl className="included__list">
           {INCLUDED.map((item) => (
             <div key={item.title}>

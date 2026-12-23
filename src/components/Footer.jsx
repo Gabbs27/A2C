@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 import {
-  ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_E164, SCHEDULE, SITE_NAME, SITE_TAGLINE,
-  SOCIAL, whatsappLink,
+  ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_E164, SITE_NAME, SITE_TAGLINE, SOCIAL,
+  whatsappLink,
 } from '../lib/siteConfig'
-import { formatHour } from '../lib/hours'
 import ExternalLink from './ExternalLink'
 import './Footer.css'
 
@@ -44,14 +43,7 @@ export default function Footer() {
 
         <div className="footer__visit">
           <address>{ADDRESS.display}</address>
-          <dl>
-            {SCHEDULE.map((slot) => (
-              <div key={slot.label}>
-                <dt>{slot.label}</dt>
-                <dd>{formatHour(slot.opens)} a {formatHour(slot.closes)}</dd>
-              </div>
-            ))}
-          </dl>
+          <Link to="/#contacto">Horario y mapa</Link>
         </div>
       </div>
 

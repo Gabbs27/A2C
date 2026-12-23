@@ -1,21 +1,27 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTone } from '../hooks/useTone'
 import { estimateMonthly } from '../lib/finance'
 import {
   formatDOP, formatKm, formatUSD, imageSources, labelFor, normalizeKey,
   primaryImage, vehicleName,
 } from '../lib/vehicles'
+import VehicleName from './VehicleName'
+import { toneStyle } from '../lib/tone'
 import './VehicleCard.css'
 
 export default function VehicleCard({
   vehicle,
   exchangeRate,
-  large = false,
+  poster = false,
   sizes = '(max-width: 639px) 100vw, (max-width: 1099px) 50vw, 25vw',
   onCompareToggle,
   isComparing = false,
   compareDisabled = false,
 }) {
   const image = primaryImage(vehicle)
+  const [photoReady, setPhotoReady] = useState(false)
+  const tone = useTone(image?.image_url, photoReady)
   const name = vehicleName(vehicle)
   const price = formatUSD(vehicle.price_usd)
   const pesos = formatDOP(vehicle.price_usd, exchangeRate)
@@ -29,10 +35,19 @@ export default function VehicleCard({
   ].filter(Boolean)
 
   return (
-    <article className={`v-card${large ? ' v-card--large' : ''}${status === 'vendido' ? ' is-sold' : ''}`}>
+    <article
+      className={`v-card tone on-dark${poster ? ' v-card--poster' : ''}${status === 'vendido' ? ' is-sold' : ''}`}
+      style={status === 'vendido' ? undefined : toneStyle(tone)}
+    >
       <div className="v-card__media">
         {image ? (
-          <img {...imageSources(image.image_url, sizes)} alt="" loading="lazy" decoding="async" />
+          <img
+            {...imageSources(image.image_url, sizes)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setPhotoReady(true)}
+          />
         ) : (
           <span className="v-card__no-photo">Foto en camino</span>
         )}
@@ -46,19 +61,24 @@ export default function VehicleCard({
       <div className="v-card__body">
         <h3 className="v-card__title">
           {/* El enlace se estira sobre toda la tarjeta (ver CSS) */}
-          <Link to={`/vehiculo/${vehicle.id}`}>{name}</Link>
+          <Link to={`/vehiculo/${vehicle.id}`}>
+            <VehicleName vehicle={vehicle} />
+          </Link>
         </h3>
         <ul className="v-card__facts tabular">
           {facts.map((fact) => <li key={fact}>{fact}</li>)}
         </ul>
         <div className="v-card__prices tabular">
-          <p className="v-card__price">{price || 'Consultar precio'}</p>
+          <p>
+            <span className="v-card__price">{price || 'Consultar precio'}</span>
+            {pesos && <span className="v-card__pesos">{pesos}</span>}
+          </p>
           {monthly && (
             <p className="v-card__monthly">
-              {formatUSD(monthly)} al mes<span className="sr-only">, cuota estimada</span>
+              <strong>{formatUSD(monthly)}</strong> al mes
+              <span className="sr-only">, cuota estimada</span>
             </p>
           )}
-          {pesos && <p className="v-card__pesos">{pesos}</p>}
         </div>
       </div>
 
@@ -78,9 +98,9 @@ export default function VehicleCard({
 }
 
 /** Misma anatomía que la tarjeta, para que la carga no mueva la página. */
-export function VehicleCardSkeleton({ large = false }) {
+export function VehicleCardSkeleton({ poster = false }) {
   return (
-    <div className={`v-card v-card--skeleton${large ? ' v-card--large' : ''}`} aria-hidden="true">
+    <div className={`v-card tone v-card--skeleton${poster ? ' v-card--poster' : ''}`} aria-hidden="true">
       <div className="v-card__media" />
       <div className="v-card__body">
         <span style={{ width: '62%' }} />

@@ -1,91 +1,359 @@
-.hero {
-  background: var(--silver);
-}
-
-.hero__stage {
+/* La portada es el buscador: la cuota en grande y el carro que te llevas. */
+.stage {
   position: relative;
-  height: clamp(560px, 50vw, 760px);
-  overflow: hidden;
   isolation: isolate;
+  overflow: hidden;
 }
 
-.hero__photo {
+/* La foto se funde con el color que salió de ella: no hay borde que ver */
+.stage__scene {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  max-width: 1680px;
-  height: 100%;
-  margin-inline: auto;
-  object-fit: cover;
-  object-position: 50% 56%;
-}
-
-/* Neblina de estudio: despeja el cielo para el titular sin oscurecer el carro */
-.hero__stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    var(--silver) 0%,
-    rgb(237 238 240 / 0.94) 24%,
-    rgb(237 238 240 / 0.55) 40%,
-    rgb(237 238 240 / 0) 56%
-  );
+  width: min(66vw, 50vw + 170px);
+  aspect-ratio: 3 / 2;
+  max-height: 100%;
+  mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 14%, #000 32%),
+    linear-gradient(0deg, transparent, #000 30%);
+  mask-composite: intersect;
 }
 
-.hero__copy {
-  padding-top: clamp(1.75rem, 2.4vw, 3.25rem);
+.stage__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: stage-in 520ms var(--ease);
 }
 
-.hero__copy h1 {
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-6);
+  min-height: clamp(620px, 100svh - var(--header-h) - 40px, 860px);
+  padding-block: clamp(2rem, 4.5vh, 4rem);
+}
+
+.stage__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.stage h1 {
   max-width: 17ch;
-  font-size: clamp(2.125rem, 0.9rem + 3.3vw, 3.75rem);
+  font-size: var(--text-title);
+  font-stretch: 112%;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-.hero__copy .lead {
-  max-width: 44ch;
+.stage__lead {
+  max-width: 21rem;
+  margin-top: var(--space-3);
+  color: var(--on-dark-2);
+}
+
+.stage__amount {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 0.14em;
+  margin-left: -0.03em;
+  font-size: clamp(5rem, 1.5rem + 9.4vw, 10.5rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  /* Un halo del color de fondo: se lee igual sobre un carro blanco */
+  text-shadow: 0 0 0.3em var(--tone);
+}
+
+.stage__amount.is-long {
+  font-size: clamp(3.75rem, 1rem + 7.2vw, 8rem);
+}
+
+.stage__currency {
+  margin: 0.12em 0.18em 0 0;
+  font-size: 0.3em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stage__pesos {
   margin-top: var(--space-4);
+  color: var(--on-dark-2);
+  font-size: var(--text-md);
+}
+
+/* ─── Deslizador con una marca por carro ─── */
+.stage__slider {
+  --thumb: 40px;
+  max-width: 34rem;
+  margin-top: clamp(1rem, 2.5vh, 1.75rem);
+}
+
+.stage__marks {
+  position: relative;
+  height: 14px;
+}
+
+.stage__marks i {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)));
+  width: 3px;
+  height: 100%;
+  margin-left: -1.5px;
+  border-radius: 1px;
+  background: var(--on-dark-2);
+  opacity: 0.45;
+  transition: background-color 160ms, opacity 160ms;
+}
+
+.stage__marks i.is-in {
+  background: var(--amber);
+  opacity: 1;
+}
+
+.stage .range {
+  height: 48px;
+}
+
+.stage .range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--amber) var(--fill), var(--line-dark) var(--fill));
+}
+
+.stage .range::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--amber) var(--fill), var(--line-dark) var(--fill));
+}
+
+.stage .range::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -16px;
+  border: 5px solid var(--on-dark);
+}
+
+.stage .range::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 5px solid var(--on-dark);
+}
+
+.stage .range:focus-visible {
+  outline: none;
+}
+
+.stage .range:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--on-dark);
+  outline-offset: 3px;
+}
+
+.stage .range:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--on-dark);
+  outline-offset: 3px;
+}
+
+/* ─── Tipo de carro ─── */
+.stage__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  border: 0;
+}
+
+.stage__types label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1.5px solid var(--line-dark);
+  border-radius: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms, color 160ms, border-color 160ms;
+}
+
+.stage__types label:hover {
+  border-color: var(--on-dark-2);
+}
+
+.stage__types label:has(:checked) {
+  border-color: var(--on-dark);
+  background: var(--on-dark);
   color: var(--ink);
 }
 
-.hero__finder {
-  position: relative;
-  margin-top: -76px;
-  padding-bottom: var(--space-6);
+.stage__types label:has(:focus-visible) {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
 }
 
-@media (min-width: 1681px) {
-  .hero__photo {
-    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+.stage__types input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stage__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.stage__submit .btn {
+  min-width: 14rem;
+}
+
+.stage__mode {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.stage__terms {
+  margin-top: var(--space-3);
+  color: var(--on-dark-2);
+  font-size: var(--text-sm);
+}
+
+/* ─── El carro que te llevas ─── */
+.stage__car {
+  position: relative;
+  justify-self: end;
+  text-align: right;
+}
+
+.stage__car-intro {
+  color: var(--on-dark-2);
+}
+
+.stage__car-name {
+  margin-block: 0.125rem 0.375rem;
+  font-size: var(--text-title);
+  font-stretch: 112%;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.stage__car-name a {
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+}
+
+.stage__car-name a:hover {
+  color: var(--amber);
+}
+
+.stage__car-name a::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+}
+
+.stage__car > p:last-child span {
+  color: var(--on-dark-2);
+}
+
+@media (max-width: 1023px) {
+  .stage__scene {
+    position: relative;
+    width: 100%;
+    max-height: 46vh;
+    mask-image: linear-gradient(0deg, transparent 2%, #000 42%);
+  }
+  .stage__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-height: 0;
+    padding-block: 0 var(--space-6);
+  }
+  /* Primero el carro, pegado a su foto; luego los controles. El alto no
+     depende del nombre: si no, la barra se movería bajo el dedo al arrastrar */
+  .stage__car {
+    display: grid;
+    order: -1;
+    align-content: end;
+    justify-self: start;
+    height: 7rem;
+    margin-top: -3.5rem;
+    text-align: left;
+    text-shadow: 0 0 0.75em var(--tone), 0 0 0.25em var(--tone);
+  }
+  .stage__car-intro {
+    color: var(--on-dark);
+  }
+  .stage__car-intro:not(.is-far) {
+    display: none;
+  }
+  /* La frase baja al final: arriba van el carro, la cuota y el botón */
+  .stage__lead {
+    order: 1;
+  }
+  .stage__terms {
+    order: 2;
+  }
+  .stage__submit .btn {
+    width: 100%;
+  }
+  .stage h1 {
+    max-width: none;
+  }
+  .stage__slider {
+    max-width: none;
   }
 }
 
 @media (max-width: 767px) {
-  .hero__stage {
-    display: flex;
-    flex-direction: column-reverse;
-    height: auto;
+  .stage__scene {
+    max-height: 28vh;
   }
-  .hero__stage::before {
-    display: none;
+  .stage__amount {
+    font-size: min(21vw, 7rem);
   }
-  .hero__photo {
-    position: static;
-    height: auto;
-    aspect-ratio: 960 / 593;
-    mask-image: linear-gradient(180deg, transparent, #000 30%);
+  .stage__amount.is-long {
+    font-size: min(16vw, 5.5rem);
   }
-  .hero__copy {
-    padding-top: var(--space-5);
+  .stage__pesos {
+    margin-top: var(--space-2);
+    font-size: 1rem;
   }
-  .hero__copy .lead {
-    margin-top: var(--space-3);
+  .stage__types {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 3px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .hero__finder {
-    margin-top: -28px;
-    padding-bottom: var(--space-5);
+  .stage__submit {
+    margin-top: var(--space-4);
   }
 }

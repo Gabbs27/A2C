@@ -15,7 +15,11 @@ export default function EmptyState({ as: Title = 'h2', icon: Icon, title, messag
               {action.label}
             </button>
           )}
-          {whatsapp && <WhatsAppLink message={whatsapp}>Pídelo por WhatsApp</WhatsAppLink>}
+          {whatsapp && (
+            <WhatsAppLink message={whatsapp} className={`btn ${action ? 'btn--outline' : 'btn--dark'}`}>
+              Pídelo por WhatsApp
+            </WhatsAppLink>
+          )}
         </div>
       )}
     </div>

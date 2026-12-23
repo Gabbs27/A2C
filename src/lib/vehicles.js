@@ -34,6 +34,20 @@ const LABELS = {
 export const labelFor = (field, value) =>
   value ? LABELS[field]?.[normalizeKey(value)] ?? String(value) : null
 
+const BODY_PLURALS = {
+  suv: 'Jeepetas',
+  sedan: 'Sedanes',
+  pickup: 'Camionetas',
+  coupe: 'Coupés',
+  convertible: 'Convertibles',
+  van: 'Vans',
+  truck: 'Camiones',
+}
+
+/** "Jeepetas", "Sedanes"… para nombrar el grupo y no un carro. */
+export const bodyTypePlural = (value) =>
+  BODY_PLURALS[normalizeKey(value)] ?? labelFor('body_type', value)
+
 /** Todas las opciones [{ value, label }] que admite un campo (formulario del panel). */
 export const choicesFor = (field) =>
   Object.entries(LABELS[field]).map(([value, label]) => ({ value, label }))
