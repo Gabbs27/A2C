@@ -18,10 +18,8 @@ jobs:
         run: npm ci
       - name: Unit tests
         run: npm test
-      - name: Build (base /A2C/ — GitHub Pages)
+      - name: Build
         run: npm run build
-      - name: Build (base / — para auditar con Lighthouse)
-        run: VITE_BASE_PATH=/ npm run build
       - name: Lighthouse CI
         run: |
           npm install -g @lhci/cli@0.13.x
@@ -29,7 +27,8 @@ jobs:
         continue-on-error: true
 
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest es 26.04 y esta versión de Playwright no lo soporta
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

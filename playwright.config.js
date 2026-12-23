@@ -1,8 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * E2E de A2C. baseURL termina en / para que page.goto('inventario') resuelva
- * bajo /A2C/: navegar siempre con rutas relativas.
+ * E2E de A2C.
  *
  * Con PW_CHANNEL=chrome se usa el Chrome instalado en vez de los navegadores
  * de Playwright (el proyecto "mobile" corre entonces en Chrome, no en WebKit).
@@ -12,7 +11,7 @@ const browser = channel ? { channel, defaultBrowserType: 'chromium' } : {}
 
 // Puertos propios: 5173 suele estar ocupado por el server de otro proyecto
 const PORTS = { demo: 4183, backend: 4184 }
-const url = (port) => `http://localhost:${port}/A2C/`
+const url = (port) => `http://localhost:${port}/`
 
 const server = (port, env) => ({
   command: `npm run dev -- --port ${port} --strictPort`,

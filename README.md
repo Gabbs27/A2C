@@ -15,7 +15,7 @@ Para cambiar textos, teléfono, horario o fotos: [`GUIA-RAPIDA.md`](GUIA-RAPIDA.
 - **SEO:** react-helmet-async, JSON-LD (AutoDealer y Car), sitemap y robots generados en el build
 - **Tests:** `node --test` (unitarios) y Playwright (e2e)
 - **CI:** GitHub Actions (unitarios, build, Lighthouse y e2e)
-- **Deploy:** GitHub Pages o Vercel
+- **Deploy:** Vercel
 
 ## Diseño
 
@@ -30,7 +30,7 @@ Los documentos de `docs/plans/` describen versiones anteriores del diseño.
 
 ```bash
 npm install
-npm run dev      # dev server at http://localhost:5173/A2C/
+npm run dev      # dev server at http://localhost:5173/
 ```
 
 ### Variables de entorno
@@ -89,28 +89,22 @@ Los e2e levantan sus propios servidores en los puertos 4183 (modo demo) y 4184
 
 ## Deploy
 
-El base path es dual: por defecto `/A2C/` (GitHub Pages); con
-`VITE_BASE_PATH=/` se construye para dominio raíz (Vercel). El dominio canónico
-para SEO, el sitemap y la imagen al compartir se define con `VITE_SITE_URL`. Sin
-ella se usa la dirección de producción de Vercel o, en su defecto, la de GitHub
-Pages. Al conectar el dominio propio hay que definirla.
+En vivo: https://a2c-international.vercel.app
 
-### Vercel
+El repositorio está conectado con Vercel. Lo que llega a `main` se publica solo;
+las demás ramas generan una vista previa en otra dirección. `npm run deploy`
+publica a mano desde este equipo.
 
-`vercel.json` incluye CSP estricta (sin `unsafe-inline` en scripts), HSTS,
-cache headers para assets, SPA rewrite y
-`buildCommand: "VITE_BASE_PATH=/ npm run build"`. Para desplegar:
+- **Base de datos:** definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en
+  Settings, Environment Variables, y volver a publicar. Sin ellas la web sirve
+  el inventario de demostración.
+- **Dominio propio:** añadirlo en Settings, Domains, y volver a publicar. Las
+  canónicas, el sitemap y la imagen al compartir pasan solos a ese dominio.
+- **Cabeceras:** `vercel.json` define la CSP (sin `unsafe-inline` en scripts),
+  HSTS y la caché de los archivos.
 
-1. Conectar repo a Vercel
-2. Framework: Vite
-3. Output directory: `dist`
-4. Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Environment Variables
-
-### GitHub Pages
-
-```bash
-npm run deploy   # publica a gh-pages con base /A2C/
-```
+La dirección anterior, https://gabbs27.github.io/A2C/, redirige a la nueva desde
+la rama `gh-pages`.
 
 ## Accesibilidad
 

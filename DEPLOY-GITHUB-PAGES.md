@@ -1,3 +1,5 @@
+> **Guía antigua.** Desde diciembre de 2026 la web se publica en Vercel: ver [README](README.md#deploy).
+
 # 🚀 GUÍA DE DESPLIEGUE A GITHUB PAGES
 
 Esta guía te ayudará a desplegar tu sitio A2C INTERNATIONAL en GitHub Pages para que tu cliente pueda verlo.

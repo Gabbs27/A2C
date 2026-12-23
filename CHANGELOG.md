@@ -1,5 +1,11 @@
 # Changelog - A2C INTERNATIONAL
 
+## Versión 4.0.1 - Diciembre 2026 (Vercel)
+
+- La web pasa de GitHub Pages a Vercel: cada cambio en `main` se publica solo y
+  los enlaces a un vehículo ya no responden 404
+- La dirección anterior redirige a la nueva y conserva la página
+
 ## Versión 4.0.0 - Diciembre 2026 (rediseño)
 
 ### Diseño
