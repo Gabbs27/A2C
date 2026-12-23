@@ -122,10 +122,16 @@ test.describe('Inventario', () => {
     await expect(cards(page).first()).toBeVisible()
   })
 
-  test('volver de una ficha conserva filtros y posición', async ({ page }) => {
+  test('volver de una ficha conserva filtros y posición', async ({ page, browserName }) => {
     await page.goto('inventario?body_type=suv')
     const last = cards(page).last()
     await expect(last).toBeVisible()
+    if (browserName === 'chromium') {
+      // En un equipo lento el navegador recorta el scroll al cambiar de página
+      // antes de que React limpie los efectos: así se perdía la posición.
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    }
     await last.scrollIntoViewIfNeeded()
     const before = await page.evaluate(() => window.scrollY)
     expect(before).toBeGreaterThan(200)

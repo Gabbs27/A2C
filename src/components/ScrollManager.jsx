@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
 const STORAGE_KEY = 'a2c-scroll'
@@ -51,7 +51,9 @@ export default function ScrollManager() {
     return () => window.removeEventListener('pagehide', persist)
   }, [])
 
-  useEffect(() => {
+  // Layout effect: al cambiar de página hay que dejar de escuchar antes de que el
+  // navegador recorte el scroll a la altura nueva, o se guardaría esa posición.
+  useLayoutEffect(() => {
     const save = () => positions.set(key, window.scrollY)
     window.addEventListener('scroll', save, { passive: true })
     return () => window.removeEventListener('scroll', save)
