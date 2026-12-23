@@ -1,0 +1,1 @@
+.login{display:grid;gap:var(--space-5);width:min(100% - 2 * var(--gutter),420px);margin:clamp(2rem,10vh,7rem) auto var(--space-10)}.login h1{font-size:2rem}.login form{display:grid;gap:var(--space-4)}

@@ -1,6 +1,5 @@
 User-agent: *
 Disallow: /admin
-Disallow: /admin/
 Allow: /
 
-Sitemap: https://a2cinternational.com/sitemap.xml
+Sitemap: https://gabbs27.github.io/A2C/sitemap.xml
